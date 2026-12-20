@@ -18,6 +18,29 @@ except ImportError:
     raise SystemExit("Сначала запустите Ячейку 1 (она создаёт модуль браузера), потом эту.")
 brw = get_browser()
 
+# ======================= ИКОНКИ =======================
+# Единое место для всех иконок интерфейса. Значение — ссылка (https://...) или data:-URI.
+# None = пока используется эмодзи из EMOJI. Чтобы заменить эмодзи на свой SVG — впиши сюда ссылку.
+ICONS = {
+    "wordmark": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYxIiBoZWlnaHQ9IjYwIiB2aWV3Qm94PSIwIDAgMTYxIDYwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMCAwKSIgZD0iTTE1LjY5OCA0MC42NDVMMTUuNjk4IDQ1LjE2MVExMy4yODEgNDcuMDQxIDEwLjU5NiA0Ny4wNDFRNi4yOTkgNDcuMDQxIDMuOTU1IDQyLjY0NlExLjYxMSAzOC4yNTIgMS42MTEgMzAuMDk4UTEuNjExIDIxLjk0MyAzLjk2NyAxNy4zNTRRNi4zMjMgMTIuNzY0IDEwLjY5MyAxMi43NjRRMTIuNzkzIDEyLjc2NCAxNS4zMDggMTQuNDk3TDE1LjMwOCAxOC44NDNRMTMuMTU5IDE2Ljc0MyAxMS4wMTEgMTYuNzQzUTguNDIzIDE2Ljc0MyA3LjI2MyAxOS43ODNRNi4xMDQgMjIuODIyIDYuMTA0IDI5LjkwMlE2LjEwNCAzNi45MDkgNy4yNzUgMzkuOTg1UTguNDQ3IDQzLjA2MiAxMS4xNTcgNDMuMDYyUTEzLjAxMyA0My4wNjIgMTUuNjk4IDQwLjY0NVpNMzAuMDA1IDQxLjQwMUwzMC4wMDUgNDUuMjU5UTI3LjkzIDQ3LjIxMiAyNS40MzkgNDcuMjEyUTIyLjA3IDQ3LjIxMiAyMC4yMTUgNDQuMTg1UTE4LjM1OSA0MS4xNTcgMTguMzU5IDM1LjQ5M1ExOC4zNTkgMjkuOTc2IDE5Ljk4MyAyNi45MTJRMjEuNjA2IDIzLjg0OCAyNC41MTIgMjMuODQ4UTMwLjU2NiAyMy44NDggMzAuNDQ0IDM2LjM5NkwyMi4yNDEgMzYuMzk2UTIyLjI0MSA0My41OTkgMjYuMTk2IDQzLjU5OVEyOC4zNDUgNDMuNTk5IDMwLjAwNSA0MS40MDFaTTIyLjE5MiAzMy40OTFMMjYuNTYzIDMzLjQ5MVEyNi41NjMgMjcuMjQxIDI0LjI5MiAyNy4yNDFRMjIuMTkyIDI3LjI0MSAyMi4xOTIgMzMuNDkxWk03My40NjIgNDIuNUw3My40NjIgNDUuNDU0UTcxLjYzMSA0Ny4wOSA3MC40MzUgNDcuMDlRNjguMjYyIDQ3LjA5IDY3LjU3OCA0NC4zMDdRNjUuNDMgNDcuMjEyIDYzLjMzIDQ3LjIxMlE2MS41OTcgNDcuMjEyIDYwLjI5MSA0NS41NFE1OC45ODQgNDMuODY3IDU4Ljk4NCA0MS41OTdRNTguOTg0IDM4Ljk4NCA2MC44MTUgMzcuMTUzUTYyLjY0NiAzNS4zMjIgNjcuNDMyIDMyLjU2M0w2Ny40MzIgMzAuNDM5UTY3LjQzMiAyNy41NTkgNjUuMTEyIDI3LjU1OVE2Mi43NDQgMjcuNTU5IDU5LjUyMSAzMS4xOTZMNTkuNTIxIDI2LjcwNFE2Mi41IDIzLjg0OCA2NS40MyAyMy44NDhRNjcuODcxIDIzLjg0OCA2OS41OTIgMjUuNDU5UTcxLjMxMyAyNy4wNyA3MS4zMTMgMjkuODA1TDcxLjMxMyA0Mi4zMDVRNzEuMzEzIDQzLjU5OSA3MS45MjQgNDMuNTk5UTcyLjI5IDQzLjU5OSA3My40NjIgNDIuNVpNNjcuNDMyIDQwLjk2Mkw2Ny40MzIgMzUuMjQ5UTYyLjgxNyAzOC4wMzIgNjIuODE3IDQxLjAxMVE2Mi44MTcgNDIuMTA5IDYzLjM1NCA0Mi44MDVRNjMuODkyIDQzLjUwMSA2NC43MjIgNDMuNTAxUTY1Ljc0NyA0My41MDEgNjYuNTg5IDQyLjM5UTY3LjQzMiA0MS4yNzkgNjcuNDMyIDQwLjk2MlpNNzYuMzE4IDQ2LjYwMkw3Ni4zMTggMTMuMjAzTDgwLjIyNSAxMy4yMDNMODAuMjI1IDI1LjYwNUw4MC4zMjIgMjUuNjA1UTgxLjM3MiAyMy44NDggODMuNzE2IDIzLjg0OFE4Ni4zNzcgMjMuODQ4IDg4LjE5NiAyNi43NzdROTAuMDE1IDI5LjcwNyA5MC4wMTUgMzUuMjk4UTkwLjAxNSA0MC44NCA4OC4yMDggNDMuODkyUTg2LjQwMSA0Ni45NDMgODMuNjE4IDQ2Ljk0M1E4MS42NDEgNDYuOTQzIDgwLjIyNSA0NS4zMDhMODAuMjI1IDQ2LjYwMlpNODAuMjI1IDI5LjYwOUw4MC4yMjUgNDEuMTA4UTgxLjI1IDQzLjI1NyA4Mi44NjEgNDMuMjU3UTg2LjAzNSA0My4yNTcgODYuMDM1IDM1LjI0OVE4Ni4wMzUgMzEuNTYzIDg1LjEzMiAyOS41NjFRODQuMjI5IDI3LjU1OSA4Mi42MTcgMjcuNTU5UTgxLjYxNiAyNy41NTkgODAuOTIgMjguNDc0UTgwLjIyNSAyOS4zOSA4MC4yMjUgMjkuNjA5WiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMCAwKSIgZD0iTTEwMC4wOTggMzMuNzExTDEwMC4wOTggNDYuNjAyTDkyLjYwMyA0Ni42MDJMOTIuNjAzIDExLjU5MkwxMDAuNjg0IDExLjU5MlExMDUuNDkzIDExLjU5MiAxMDcuODI1IDEyLjgxM1ExMTAuMTU2IDE0LjAzMyAxMTAuMTU2IDE3Ljc5M0wxMTAuMTU2IDI3LjUxUTExMC4xNTYgMzAuOTUyIDEwOC4yNTIgMzIuMzhRMTA2LjM0OCAzMy44MDkgMTAwLjA5OCAzMy43MTFaTTEwMi42NjEgMjYuODUxTDEwMi42NjEgMTguNDUyUTEwMi42NjEgMTYuNTk3IDEwMC4wOTggMTYuNTk3TDEwMC4wOTggMjguNzA2UTEwMi42NjEgMjguNzA2IDEwMi42NjEgMjYuODUxWk0xMjYuNzgyIDQ2LjYwMkwxMTkuODI0IDQ2LjYwMkwxMTkuODI0IDExLjU5MkwxMjYuNzgyIDExLjU5MlpNMTU5Ljc2NiA0Ni42MDJMMTU1LjM3MSA0Ni42MDJRMTUwLjY1OSA0Ni42MDIgMTQ5LjczMSA0NS4xODZRMTQ4LjgwNCA0My43NyAxNDguODA0IDM5Ljc0MUwxNDguODA0IDIyLjQ1NkwxNDUuNzAzIDIyLjQ1NkwxNDUuNzAzIDE4LjI1N0wxNDguODA0IDE4LjI1N0wxNDguODA0IDEyLjU0NEwxNTUuNzYyIDEyLjU0NEwxNTUuNzYyIDE4LjI1N0wxNTkuNTIxIDE4LjI1N0wxNTkuNTIxIDIyLjQ1NkwxNTUuNzYyIDIyLjQ1NkwxNTUuNzYyIDM5LjY5MlExNTUuNzYyIDQwLjkzOCAxNTYuNTA2IDQxLjM2NVExNTcuMjUxIDQxLjc5MiAxNTkuNzY2IDQxLjc5MloiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0xMTguMzExIDE2LjY5NEwxMTEuMzUzIDE2LjY5NEwxMTEuMzUzIDExLjU5MkwxMTguMzExIDExLjU5MlpNMTE4LjMxMSA0Ni42MDJMMTExLjM1MyA0Ni42MDJMMTExLjM1MyAxOC4yNTdMMTE4LjMxMSAxOC4yNTdaIiBmaWxsPSIjRkZGRkZGIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgNTEgMTIuNykiIGQ9Ik0wIDBMNC4xMyAwTDQuMTMgMzQuM0wwIDM0LjNaIiBmaWxsPSIjMDAwMEZGIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMzQuNSAxMi43KSIgZD0iTTAgMEw0LjEzIDBMNC4xMyAzNC4zTDAgMzQuM1oiIGZpbGw9IiNGRjAwMDAiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMSA0Mi43IDEyLjcpIiBkPSJNMCAwTDQuMTMgMEw0LjEzIDM0LjNMMCAzNC4zWiIgZmlsbD0iIzAwRkYwMCIvPjwvZz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDEyOC4yNSAxMi4wNykiIGQ9Ik0wIDI4Ljk0OUwwIDUuOTgxQzAgMS45OTQgMi43NTkgMCA4LjI3NiAwQzEwLjQwOCAwIDEyLjI4NCAwLjQ2NCAxMy45MDMgMS4zOTFDMTUuNTIzIDIuMzE5IDE2LjMzMyAzLjc2OCAxNi4zMzMgNS43MzdMMTYuMzMzIDI5LjE5M0MxNi4zMzMgMzMuMDE4IDEzLjY0NyAzNC45MyA4LjI3NiAzNC45M0MyLjc1OSAzNC45MyAwIDMyLjkzNiAwIDI4Ljk0OVpNOS4zNzUgMjkuMTQ0TDkuMzc1IDUuNzg2QzkuMzc1IDQuODU4IDguOTc2IDQuMzk0IDguMTc4IDQuMzk0QzcuMzY1IDQuMzk0IDYuOTU4IDQuODU4IDYuOTU4IDUuNzg2TDYuOTU4IDI5LjE0NEM2Ljk1OCAzMC4xMDQgNy4zNjUgMzAuNTg0IDguMTc4IDMwLjU4NEM4Ljk3NiAzMC41ODQgOS4zNzUgMzAuMTA0IDkuMzc1IDI5LjE0NFoiIGZpbGw9IiNGRkZGRkYiLz48L2c+PC9nPjwvc3ZnPgo=",
+    "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsElEQVR42tWWO1LCUBSGv8vQ0GUce8HaGbMDcQc0tD5WgDsgS9AVgDWFsILACowuAOKMlQ2hcLQ7FgkzSQh53MQw/Jk093X+Oec/DzgWCHQFbAEZWkjks4YCIiCvIDbIIO+7jZzG7wAb6GYcNYMzjyArkF5pAgI9YKThtDbwAmJpExAwEox/vBtnn5GVk7ULPAELYBM7PwQxdeNubYMb/FMAJn07ooFJ3w7daoNMo9dkpRuCsJg2+FrIgHJB9YC3aDikW4iA+GIyQkuWAq+AA8cJmijkgTjjecEIOpUSULsP6mRFIQJXYeVXYNDVLkT7LmcgVwgbKQIsU7hN4Da26JXxQF7DRtAH7NjGDFSihpo5X05Pv2XHBFnH0jZX/WhqplQUPy1jz84GeADlleqGmpj53VGN0w41NRUdRevXC0rvPMgYZ1/MdQmk43zpgLrWufqfIShFwDkogYSud1m3Bwimmy2MQxBwqi3PxQnEm0evVgLKn//CA+ZA/LG7Ng8kjVUjqVgPWQSsmBdMYH3jLi5qIRCk404n63x/ndblga0W7g+RhmESY6ADPMfqw/HjD5CbivbjkVzyAAAAAElFTkSuQmCC",
+    "ok": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Zz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0yOS41IDE2QzI5LjUgMjMuNDU2IDIzLjQ1NiAyOS41IDE2IDI5LjVDOC41NDQgMjkuNSAyLjUgMjMuNDU2IDIuNSAxNkMyLjUgOC41NDQgOC41NDQgMi41IDE2IDIuNUMyMy40NTYgMi41IDI5LjUgOC41NDQgMjkuNSAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODFjOTk1IiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PGc+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC43Njc4NzUgMC42NDA1OTkgLTAuNjQwNTk5IDAuNzY3ODc1IDcuOTU1IDE3Ljk0NSkiIGQ9Ik0wIDBMOC45NTQgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODFjOTk1IiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoLTAuNjQxMjk4IDAuNzY3MjkyIDAuNzY3MjkyIDAuNjQxMjk4IDI0LjE2NiAxMC4xNjMpIiBkPSJNMCAwTDE3Ljg1MiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM4MWM5OTUiIHN0cm9rZS13aWR0aD0iMyIvPjwvZz48L2c+PC9nPjwvc3ZnPgo=",
+    "err": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Zz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0yOS41IDE2QzI5LjUgMjMuNDU2IDIzLjQ1NiAyOS41IDE2IDI5LjVDOC41NDQgMjkuNSAyLjUgMjMuNDU2IDIuNSAxNkMyLjUgOC41NDQgOC41NDQgMi41IDE2IDIuNUMyMy40NTYgMi41IDI5LjUgOC41NDQgMjkuNSAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI4YjgyIiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC42NTg5MyAwLjc1MjIwNCAtMC43NTIyMDQgMC42NTg5MyA5LjU2NyA4LjY1NykiIGQ9Ik0wIDBMMTkuNTI1IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyOGI4MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KC0wLjY1ODkzIDAuNzUyMjA0IDAuNzUyMjA0IDAuNjU4OTMgMjIuNDMzIDguNjU3KSIgZD0iTTAgMEwxOS41MjUgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI4YjgyIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9nPjwvc3ZnPgo=",
+    "run": None,      # задача выполняется
+    "bg": None,       # фоновая задача
+    "folder": None,
+    "file": None,
+    "link": None,     # .cblink
+    "zip": None,
+    "image": None,
+}
+EMOJI = {"run": "⏳", "bg": "🔔", "folder": "📁", "file": "📄", "link": "🔗", "zip": "📦", "image": "🖼"}
+
+def ic(name, cls="ic"):
+    v = ICONS.get(name)
+    return f'<img class="{cls}" src="{v}">' if v else EMOJI.get(name, "")
+# =======================================================
+
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico"}
 BINARY_EXTS = {
     ".pt", ".pth", ".ckpt", ".safetensors", ".onnx", ".bin", ".npy", ".npz",
@@ -39,7 +62,7 @@ stale_banner = widgets.HTML(
 )
 ack_html = widgets.HTML(value='<span id="clp-ack" data-ts="init"></span>')
 
-btn_tab_exp = widgets.Button(description="📂 Проводник", button_style="info", layout=widgets.Layout(width="150px"))
+btn_tab_exp = widgets.Button(description="📂 Проводник", button_style="", layout=widgets.Layout(width="150px"))
 btn_tab_brw = widgets.Button(description="🌐 Браузер", button_style="", layout=widgets.Layout(width="140px"))
 
 btn_back = widgets.Button(description="◀", layout=widgets.Layout(width="42px"), disabled=True)
@@ -102,10 +125,6 @@ if _ACT is None:
     _ACT = type(sys)("_clp_activity")
     _ACT.tasks = {}
     sys.modules["_clp_activity"] = _ACT
-# иконки встроены (data URI): с raw.githubusercontent SVG в <img> не грузится, да и сеть для Colab не нужна
-_IC_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjJkNzgzNjlhLTJmYzctNDg4Yy1hZjk4LTIxODM5N2Q2NWM0YQAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoVjFBhZfLfiYXdwFMCu5ckgAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6MTVjNjkxMjMtZGI5Yi00OGU3LWEyMTMtM2Y2MjUzYjJiZWNhbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaHvmL3wTw+IsG6vvH7VQ8gYAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYILWSIjduq8P4MUfeky3xLhyDBIeNi90hzPlwFFoEMSf7pGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2ja/uvSav+rfYUCwWr3vzEaAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFgg58yasCrXm3arZoAX7rVIl9+JWcZGsXUUPv6Rf+Nww6NkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYToyZDc4MzY5YS0yZmM3LTQ4OGMtYWY5OC0yMTgzOTdkNjVjNGEvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo4MjY5NmY2Mi1jYTI3LTQ5ZTktYjZhNi02N2EzNmVhYmIxMTVyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggtZIiN26rw/gxR96TLfEuHIMEh42L3SHM+XAUWgQxJ/uiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYICblav37nXY4auzgRmGGqrIBcWDfGK+/6KMcvni4rjq/omN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIAFNKKPtZCWODbnLZOCSx64qtwybZC/e8dB+j8Vd2S9MdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2WEDuU4PMyNr6QmuRTi/KxbRc+b3rgNtGTN+NWSMNgDdO5J4qPEhBzxBNhp7MgzEAu04akslkhLmwgzzz2bTzAvQg5/5oGQAAAAFzUkdCAK7OHOkAAAHESURBVHicxZZNTsJAFMd/Q7phR4wb40JwbSIrt+INOIEfJ4Ab0CPoCdATYE8AnEB0bRASExM31IXR3TNjS1KmtPSL8m9I2uH1vV9n3nszFXasSlJDgZbAUEB6NrJy2T09rH9PIEOQTqEAAtfAEGhtMG36NrcgbyDt3AAC2kmf9KoDAxA7M4BAbU3w+Uvt6H1lZG8xA+6AMfBl2PdAmpkAgC4exFKOgvrg8Ox1xergYwaqC0pPvw7mGH4GWQE6gXv9ZToXNkhpGL1sz4HBOkgrFYB4yRT8eluBS3Ldr8mJkKwYBybxiHSaFAqgwg7TKjXAeeB+XkDAWVqAjS9vUKIltGISMIf+6/7KGHRz7QXJJDV/H9BtOygH1CTPErix/04bTZCFUbaJ+oeVECC+An6q6wIvg+sO6eYFyCLHDx6bwFZCZ/FJWf11/darM10HnESteVaAeB1PdcALMqjCjmVFjOdtu/lmQIXL7rRUAF/6dLNUVJltFWBSbHtODzAyntulAih4NA6YHfHOe+UARByr+v5JuTQA25gFPQOLy9n4pBQA5ZVjaCdrfH/ulwIQyIUbtqRKEiPl5UIDeDD6Q26pIp1l0R8nonWV/RlGsgAAAABJRU5ErkJggg=="
-_IC_OK = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Zz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0yOS41IDE2QzI5LjUgMjMuNDU2IDIzLjQ1NiAyOS41IDE2IDI5LjVDOC41NDQgMjkuNSAyLjUgMjMuNDU2IDIuNSAxNkMyLjUgOC41NDQgOC41NDQgMi41IDE2IDIuNUMyMy40NTYgMi41IDI5LjUgOC41NDQgMjkuNSAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODFjOTk1IiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PGc+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC43Njc4NzUgMC42NDA1OTkgLTAuNjQwNTk5IDAuNzY3ODc1IDcuOTU1IDE3Ljk0NSkiIGQ9Ik0wIDBMOC45NTQgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODFjOTk1IiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoLTAuNjQxMjk4IDAuNzY3MjkyIDAuNzY3MjkyIDAuNjQxMjk4IDI0LjE2NiAxMC4xNjMpIiBkPSJNMCAwTDE3Ljg1MiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM4MWM5OTUiIHN0cm9rZS13aWR0aD0iMyIvPjwvZz48L2c+PC9nPjwvc3ZnPgo="
-_IC_ERR = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Zz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0yOS41IDE2QzI5LjUgMjMuNDU2IDIzLjQ1NiAyOS41IDE2IDI5LjVDOC41NDQgMjkuNSAyLjUgMjMuNDU2IDIuNSAxNkMyLjUgOC41NDQgOC41NDQgMi41IDE2IDIuNUMyMy40NTYgMi41IDI5LjUgOC41NDQgMjkuNSAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI4YjgyIiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC42NTg5MyAwLjc1MjIwNCAtMC43NTIyMDQgMC42NTg5MyA5LjU2NyA4LjY1NykiIGQ9Ik0wIDBMMTkuNTI1IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyOGI4MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KC0wLjY1ODkzIDAuNzUyMjA0IDAuNzUyMjA0IDAuNjU4OTMgMjIuNDMzIDguNjU3KSIgZD0iTTAgMEwxOS41MjUgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI4YjgyIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9nPjwvc3ZnPgo="
 activity_html = widgets.HTML(value="")
 
 def _fmt_dur(s):
@@ -114,7 +133,7 @@ def _fmt_dur(s):
 
 def _act_row(t, now):
     running = t["status"] == "running"
-    icon = ("🔔" if t["bg"] else "⏳") if running else (f'<img class="ic" src="{_IC_OK}">' if t["status"] == "done" else f'<img class="ic" src="{_IC_ERR}">')
+    icon = (ic("bg") if t["bg"] else ic("run")) if running else (ic("ok") if t["status"] == "done" else ic("err"))
     tag = "фон" if t["bg"] else t["lang"]
     pct = t.get("pct")
     if running:
@@ -162,7 +181,7 @@ def render_activity():
         ".ah{color:#6e7681;font-size:11px;margin:6px 0 0;}"
         "</style>"
     )
-    activity_html.value = f'{css}<div class="apanel"><div class="hd" style="color:{color}"><img class="hi" src="{_IC_LOGO}" style="opacity:{1 if running else .5}">{head}</div><div class="bd">{body}</div></div>'
+    activity_html.value = f'{css}<div class="apanel"><div class="hd" style="color:{color}"><span style="opacity:{1 if running else .5}">{ic("logo", "hi")}</span>{head}</div><div class="bd">{body}</div></div>'
 
 _ACT.listeners = [render_activity]
 render_activity()
@@ -305,11 +324,11 @@ def render_list():
     for it in items:
         is_d = it.is_dir()
         ext = it.suffix.lower()
-        if is_d: icon, sz = "📁", "DIR"
+        if is_d: icon, sz = ic("folder"), "DIR"
         else:
             try: sz = human_size(it.stat().st_size)
             except Exception: sz = "?"
-            icon = "🔗" if ext == ".cblink" else ("📦" if ext == ".zip" else ("🖼" if ext in IMAGE_EXTS else "📄"))
+            icon = ic("link") if ext == ".cblink" else (ic("zip") if ext == ".zip" else (ic("image") if ext in IMAGE_EXTS else ic("file")))
         sel = " win-sel" if selected_path == it else ""
         rows.append(
             f'<div class="win-row{sel}" data-path="{html.escape(str(it), True)}" data-name="{html.escape(it.name, True)}" data-isdir="{1 if is_d else 0}">'
@@ -319,14 +338,16 @@ def render_list():
         rows.append('<div style="color:#6e7681;padding:14px;text-align:center;">Пусто (ПКМ чтобы создать)</div>')
     css = (
         "<style>"
-        "#win-exp-root{background:#181a1f;border:1px solid #3c4049;border-radius:6px;height:380px;overflow-y:auto;user-select:none;font-family:system-ui,sans-serif;font-size:13px;color:#e6e8ec;padding:4px;}"
-        ".win-row{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:4px;cursor:pointer;gap:8px;}"
-        ".win-row:hover{background:#262932;}.win-row.win-sel{background:#2b4c7e;color:#fff;}"
-        ".win-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}"
-        ".win-sz{color:#9aa0a6;font-size:11px;flex-shrink:0;}.win-row.win-sel .win-sz{color:#d2e3fc;}"
+        "#win-exp-root{background:#101216;border:1px solid #2a2e38;border-radius:8px;height:380px;overflow-y:auto;user-select:none;font-family:system-ui,sans-serif;font-size:13px;color:#e6e8ec;padding:4px;outline:none;}"
+        "#win-exp-root::-webkit-scrollbar{width:8px}#win-exp-root::-webkit-scrollbar-thumb{background:#2f3440;border-radius:4px}"
+        ".win-row{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:6px;cursor:pointer;gap:8px;border:1px solid transparent;}"
+        ".win-row:hover{background:#1b1e25;}.win-row.win-sel{background:#1c2f4d;border-color:#2b5aa8;color:#fff;}"
+        ".win-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;}.win-name img{width:16px;height:16px;vertical-align:-3px;}"
+        ".win-sz{color:#8b929c;font-size:11px;flex-shrink:0;}.win-row.win-sel .win-sz{color:#bcd3f5;}"
+        ".win-foot{color:#6e7681;font-size:11px;padding:5px 4px 0;font-family:system-ui,sans-serif;}"
         "</style>"
     )
-    file_list_html.value = f'<div id="win-exp-root" tabindex="0">{css}{"".join(rows)}</div>'
+    file_list_html.value = f'<div id="win-exp-root" tabindex="0">{css}{"".join(rows)}</div><div class="win-foot">Элементов: {len(items)}</div>'
 
 def navigate(target: Path, rec: bool = True):
     global current_dir, selected_path
@@ -584,11 +605,68 @@ def switch_tab(idx):
 btn_tab_exp.on_click(lambda _: switch_tab(0))
 btn_tab_brw.on_click(lambda _: switch_tab(1))
 
+
+# ======================= ОФОРМЛЕНИЕ =======================
+THEME_CSS = """<style>
+.clp-btn{background:#232730!important;color:#e6e8ec!important;border:1px solid #30343f!important;border-radius:7px!important;box-shadow:none!important;
+  font-family:system-ui,sans-serif!important;font-size:12.5px!important;height:30px!important;line-height:28px!important;padding:0 10px!important;
+  margin:2px 3px 2px 0!important;transition:background .12s,border-color .12s!important;cursor:pointer;}
+.clp-btn:hover:not(:disabled){background:#2c313c!important;border-color:#434956!important;}
+.clp-btn:disabled{opacity:.38!important;cursor:default!important;}
+.clp-btn.clp-primary{background:#17335f!important;border-color:#2b5aa8!important;color:#d6e6ff!important;}
+.clp-btn.clp-primary:hover:not(:disabled){background:#1d417a!important;}
+.clp-btn.clp-ok{background:#13351f!important;border-color:#1e8e3e!important;color:#c7f0d4!important;}
+.clp-btn.clp-ok:hover:not(:disabled){background:#194628!important;}
+.clp-btn.clp-warn{background:#3d2f0a!important;border-color:#a37a14!important;color:#fde9a8!important;}
+.clp-btn.clp-bad{background:#3d1517!important;border-color:#a8302d!important;color:#f8c4c1!important;}
+.clp-btn.mod-success,.clp-btn.mod-active{background:#13351f!important;border-color:#1e8e3e!important;color:#c7f0d4!important;}
+.clp-tab{background:transparent!important;border:none!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;
+  color:#8b929c!important;height:36px!important;font-size:13px!important;font-weight:600!important;font-family:system-ui,sans-serif!important;margin:0 6px 0 0!important;cursor:pointer;}
+.clp-tab:hover{color:#e6e8ec!important;}
+.clp-tab.mod-info{color:#8ab4f8!important;border-bottom-color:#8ab4f8!important;}
+.clp-tabs{border-bottom:1px solid #2a2e38;margin:0 0 10px 0!important;}
+.clp-input input,.clp-input textarea,input.clp-input,textarea.clp-input{background:#101216!important;color:#e6e8ec!important;border:1px solid #2f3440!important;border-radius:7px!important;
+  box-shadow:none!important;font-family:system-ui,sans-serif!important;font-size:12.5px!important;}
+.clp-input textarea,textarea.clp-input{font-family:ui-monospace,Consolas,monospace!important;font-size:12px!important;}
+.clp-input input:focus,.clp-input textarea:focus{border-color:#8ab4f8!important;outline:none!important;}
+.clp-card{background:#181b21;border:1px solid #2a2e38;border-radius:10px;padding:10px 12px;}
+.clp-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 0;font-family:system-ui,sans-serif;}
+.clp-head .wm{height:30px;display:block;}.clp-head .sub{color:#6e7681;font-size:11.5px;}
+.clp-side{padding-left:10px;}
+</style>"""
+
+css_html = widgets.HTML(THEME_CSS)
+header_html = widgets.HTML(
+    f'<div class="clp-head"><img class="wm" src="{ICONS["wordmark"]}" alt="CelllabPilot">'
+    f'<span class="sub">мост Colab ↔ AI Studio</span></div>')
+
+def _skin(widgets_list, kind=""):
+    for w in widgets_list:
+        w.button_style = ""
+        w.add_class("clp-btn")
+        if kind: w.add_class("clp-" + kind)
+
+_skin([btn_back, btn_fwd, btn_up, btn_refresh, btn_ws, btn_root, btn_drive, btn_copy_txt,
+       brw_back_btn, brw_reload_btn, brw_type_btn, brw_enter_btn, brw_up_btn, brw_dn_btn, brw_stream_tgl])
+_skin([uploader, brw_go_btn], "primary")
+_skin([btn_download, brw_start_btn], "ok")
+_skin([btn_save], "warn")
+_skin([brw_stop_btn], "bad")
+for _w in (btn_tab_exp, btn_tab_brw):
+    _w.add_class("clp-tab")
+btn_tab_exp.button_style = "info"   # активная вкладка подсвечивается классом mod-info (его же ставит switch_tab)
+for _w in (path_bar, brw_url, brw_type_inp, preview_text):
+    _w.add_class("clp-input")
+tabs_row = widgets.HBox([btn_tab_exp, btn_tab_brw]); tabs_row.add_class("clp-tabs")
+content_card = widgets.VBox([main_stack], layout=widgets.Layout(width="100%")); content_card.add_class("clp-card")
+
 display(widgets.VBox([
+    css_html,
+    header_html,
     stale_banner,
     activity_html,
-    widgets.HBox([btn_tab_exp, btn_tab_brw], layout=widgets.Layout(margin="0 0 6px 0")),
-    main_stack,
+    tabs_row,
+    content_card,
     widgets.HBox([bridge_in, bridge_btn, ack_html])
 ], layout=widgets.Layout(width="100%")))
 navigate(current_dir, False)
