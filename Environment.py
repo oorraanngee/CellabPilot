@@ -274,6 +274,15 @@ class Browser:
             fh.write(data)
         return path
 
+    def screenshot_file(self, path, quality=72):
+        h = self._ready()
+        if h:
+            raise RuntimeError(h)
+        data = self._do(lambda p: p.screenshot(type="jpeg", quality=quality))
+        with open(path, "wb") as fh:
+            fh.write(data)
+        return path
+
     def screenshot_jpeg(self, quality=62):
         if not self._started:
             return self.placeholder_jpeg()
@@ -585,7 +594,7 @@ def _run_browser_dsl(code: str, img_list=None) -> str:
             time.sleep(float(arg or 1))
             out.append(f"Waited {arg or 1}s")
         elif cmd == "shot":
-            p = brw.screenshot_png("/tmp/clp_shot.png")
+            p = brw.screenshot_file("/tmp/clp_shot.jpg")
             send_image(p, _img_list=img_list)
             out.append("Screenshot queued")
         elif cmd == "text":
