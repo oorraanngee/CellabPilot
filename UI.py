@@ -96,6 +96,72 @@ brw_stage = widgets.Box([brw_img], layout=widgets.Layout(width="100%"))
 brw_stage.add_class("clp-brw-stage")
 brw_img.value = brw.placeholder_jpeg()
 
+# ---------- Панель «Активность ИИ» ----------
+_ACT = sys.modules.get("_clp_activity")
+if _ACT is None:
+    _ACT = type(sys)("_clp_activity")
+    _ACT.tasks = {}
+    sys.modules["_clp_activity"] = _ACT
+activity_html = widgets.HTML(value="")
+
+def _fmt_dur(s):
+    s = int(max(0, s)); h, r = divmod(s, 3600); m, c = divmod(r, 60)
+    return f"{h}ч {m:02d}м" if h else (f"{m}м {c:02d}с" if m else f"{c}с")
+
+def _act_row(t, now):
+    running = t["status"] == "running"
+    icon = ("🔔" if t["bg"] else "⏳") if running else ("✅" if t["status"] == "done" else "❌")
+    tag = "фон" if t["bg"] else t["lang"]
+    pct = t.get("pct")
+    if running:
+        el = f'<span class="clp-el" data-e0="{now - t["t0"]:.1f}">{_fmt_dur(now - t["t0"])}</span>'
+        pct_txt = f" · {pct:.0f}%" if pct is not None else ""
+        bar = (f'<div class="ab"><i style="width:{pct:.0f}%"></i></div>' if pct is not None
+               else '<div class="ab ind"><i></i></div>')
+    else:
+        el = _fmt_dur((t["t1"] or now) - t["t0"]); pct_txt = ""; bar = ""
+    last = f'<div class="al">{html.escape(t.get("last") or "")}</div>' if running and t.get("last") else ""
+    alarm = (f'<div class="al">🔔 Придёт будильник: «{html.escape(t["alarm"])}»</div>' if running and t.get("alarm") else "")
+    cls = " ae" if t["status"] == "error" else ""
+    return (f'<div class="ar{cls}"><div class="at"><span>{icon} <b>#{html.escape(t["id"])}</b> '
+            f'<span class="tag">{html.escape(tag)}</span> {html.escape(t["desc"])}</span>'
+            f'<span class="am">{el}{pct_txt}</span></div>{bar}{last}{alarm}</div>')
+
+def render_activity():
+    now = time.time()
+    tasks = list(_ACT.tasks.values())
+    running = [t for t in tasks if t["status"] == "running"]
+    finished = [t for t in tasks if t["status"] != "running"][-5:][::-1]
+    if running:
+        bgn = sum(1 for t in running if t["bg"])
+        head = f"🤖 ИИ работает • задач в работе: {len(running)}" + (f" (из них в фоне: {bgn})" if bgn else "")
+        color = "#81c995"
+    else:
+        head = "🤖 ИИ сейчас ничего не выполняет" if tasks else "🤖 ИИ ещё не присылал команд — тут будет видно, что он делает"
+        color = "#9aa0a6"
+    body = "".join(_act_row(t, now) for t in running)
+    if finished:
+        body += '<div class="ah">Недавно завершено</div>' + "".join(_act_row(t, now) for t in finished)
+    css = (
+        "<style>"
+        ".apanel{background:#181a1f;border:1px solid #3c4049;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-family:system-ui,sans-serif;font-size:12.5px;color:#e6e8ec;}"
+        ".apanel .hd{font-weight:700;margin-bottom:4px;}.apanel .bd{max-height:230px;overflow-y:auto;}"
+        ".ar{padding:4px 0;border-top:1px solid #262932;}.ar.ae .at{color:#f28b82;}"
+        ".at{display:flex;justify-content:space-between;gap:10px;}.am{color:#9aa0a6;white-space:nowrap;font-variant-numeric:tabular-nums;}"
+        ".tag{background:#2b2f38;border-radius:4px;padding:0 5px;font-size:11px;color:#8ab4f8;}"
+        ".ab{height:5px;background:#2b2f38;border-radius:3px;margin:4px 0 2px;overflow:hidden;position:relative;}"
+        ".ab i{display:block;height:100%;background:#81c995;border-radius:3px;transition:width .3s;}"
+        ".ab.ind i{width:30%;position:absolute;background:#8ab4f8;animation:clpslide 1.2s linear infinite;}"
+        "@keyframes clpslide{from{left:-30%}to{left:100%}}"
+        ".al{color:#9aa0a6;font-family:ui-monospace,Consolas,monospace;font-size:11px;word-break:break-word;}"
+        ".ah{color:#6e7681;font-size:11px;margin:6px 0 0;}"
+        "</style>"
+    )
+    activity_html.value = f'{css}<div class="apanel"><div class="hd" style="color:{color}">{head}</div><div class="bd">{body}</div></div>'
+
+_ACT.listeners = [render_activity]
+render_activity()
+
 def bump_ack():
     ack_html.value = f'<span id="clp-ack" data-ts="{time.time():.4f}"></span>'
 
@@ -376,6 +442,9 @@ def on_bridge(_):
 
     if act == "ping":
         return
+    elif act == "activity":
+        render_activity()
+        return
     elif act == "brw_frame":
         if brw._started and brw_stream_tgl.value:
             refresh_browser_frame()
@@ -512,6 +581,7 @@ btn_tab_brw.on_click(lambda _: switch_tab(1))
 
 display(widgets.VBox([
     stale_banner,
+    activity_html,
     widgets.HBox([btn_tab_exp, btn_tab_brw], layout=widgets.Layout(margin="0 0 6px 0")),
     main_stack,
     widgets.HBox([bridge_in, bridge_btn, ack_html])
@@ -533,6 +603,9 @@ JS_CODE = (
     "new MutationObserver(()=>{const b=document.getElementById('clp-stale-banner');const a=document.getElementById('clp-ack');if(a&&a.dataset.ts!==lastAck){lastAck=a.dataset.ts;clearTimeout(ackTimer);frameBusy=false;if(b)b.style.display='none';}}).observe(document.body,{childList:true,subtree:true,attributes:true});"
     "function send(p,watch=true){const i=document.querySelector('input[placeholder=\"__EXP_BRIDGE_IN__\"]'),b=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.trim()==='__EXP_BRIDGE_GO__');if(!i||!b){const sb=document.getElementById('clp-stale-banner');if(sb)sb.style.display='block';return;}p._ts=Date.now();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,JSON.stringify(p));i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));if(watch)checkAck(2500);setTimeout(()=>b.click(),70);}"
     "setTimeout(()=>send({act:'ping'},true),900);"
+    "const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60;return h?h+'ч '+String(m).padStart(2,'0')+'м':(m?m+'м '+String(c).padStart(2,'0')+'с':c+'с');};"
+    "setInterval(()=>{document.querySelectorAll('.clp-el').forEach(el=>{if(!el.dataset.seen)el.dataset.seen=Date.now();el.textContent=fmt(parseFloat(el.dataset.e0)+(Date.now()-el.dataset.seen)/1000);});},1000);"
+    "let actBusy=false;setInterval(()=>{if(actBusy||!document.querySelector('.clp-el'))return;actBusy=true;send({act:'activity'},false);setTimeout(()=>{actBusy=false;},2000);},2000);"
     "setInterval(()=>{if(frameBusy)return;const st=document.querySelector('.clp-brw-stage');const tgl=Array.from(document.querySelectorAll('button')).find(x=>x.textContent.includes('Стрим: ВКЛ'));if(st&&st.offsetParent!==null&&tgl){frameBusy=true;send({act:'brw_frame'},false);setTimeout(()=>{frameBusy=false;},2000);}},750);"
     "function ask(t,v,cm,fn){document.getElementById('wm-t').textContent=t;const inp=document.getElementById('wm-i'),msg=document.getElementById('wm-m'),ok=document.getElementById('wm-o');if(cm){inp.style.display='none';msg.style.display='block';msg.textContent=cm;ok.style.background='#c5221f';}else{inp.style.display='block';inp.value=v||'';msg.style.display='none';ok.style.background='#1a73e8';}md.style.display='flex';if(!cm)setTimeout(()=>{inp.focus();inp.select();},20);const cl=()=>md.style.display='none';document.getElementById('wm-c').onclick=cl;ok.onclick=()=>{cl();fn(inp.value);};inp.onkeydown=e=>{if(e.key==='Enter'){cl();fn(inp.value);}else if(e.key==='Escape')cl();};}"
     "function item(l,fn){const d=document.createElement('div');d.textContent=l;d.style.cssText='padding:6px 10px;border-radius:4px;cursor:pointer;';d.onmouseenter=()=>d.style.background='#2d3340';d.onmouseleave=()=>d.style.background='transparent';d.onclick=()=>{m.style.display='none';fn();};m.appendChild(d);}"
