@@ -306,6 +306,86 @@ _ALARM_SEQ = 0
 _WIDGET_LOCK = threading.Lock()
 _ALARM_QUEUE = deque()
 
+# ---------- Учёт активности (его показывает панель «Активность ИИ» в Ячейке 2) ----------
+_ACT = sys.modules.get("_clp_activity")
+if _ACT is None:
+    _ACT = type(sys)("_clp_activity")
+    _ACT.listeners = []
+    sys.modules["_clp_activity"] = _ACT
+_ACT.tasks = {}
+_CUR = threading.local()
+_PCT_RE = re.compile(r"(\d{1,3}(?:\.\d+)?)\s*%")
+
+def _act_notify():
+    for f in list(getattr(_ACT, "listeners", [])):
+        try: f()
+        except Exception: pass
+
+def _act_describe(lang, code):
+    lines = [l.strip() for l in code.splitlines() if l.strip()]
+    first = lines[0] if lines else ""
+    cut = lambda s, n=90: s if len(s) <= n else s[:n-1] + "…"
+    if lang in ("py", "sh"):
+        for l in lines[:3]:
+            if l.startswith("#") and not l.startswith("#!"):
+                return cut(re.sub(r"^(?:что делаю|title)\s*:\s*", "", l.lstrip("#").strip(), flags=re.I))
+        return ("Python: " if lang == "py" else "Shell: ") + cut(first, 80)
+    if lang == "browser": return "Браузер: " + cut(" → ".join(lines[:3]), 80)
+    if lang == "ls":      return "Смотрит папку " + cut(first or "/content/workspace", 70)
+    if lang == "read":    return "Читает файл " + cut(first, 70)
+    if lang == "write":   return "Пишет файл " + cut(first, 70)
+    if lang == "patch":   return "Правит файл " + cut(first, 70)
+    if lang == "grep":    return "Ищет в файлах: " + cut(first, 70)
+    if lang == "img":     return "Готовит картинку для ИИ: " + cut(first, 60)
+    if lang == "bundle":  return "Собирает архив: " + cut(first.split("|")[0].strip(), 60)
+    return f"{lang}: " + cut(first)
+
+def _act_start(cmd_id, lang, code, alarm=None):
+    t = {"id": str(cmd_id), "lang": lang, "desc": _act_describe(lang, code), "status": "running",
+         "bg": alarm is not None, "alarm": alarm, "t0": time.time(), "t1": None, "exit": None, "pct": None, "last": ""}
+    _ACT.tasks[t["id"]] = t
+    if len(_ACT.tasks) > 40:
+        for k in [k for k, v in _ACT.tasks.items() if v["status"] != "running"][:len(_ACT.tasks) - 40]:
+            _ACT.tasks.pop(k, None)
+    _act_notify()
+    return t
+
+def _act_finish(t, exit_code):
+    t["status"] = "done" if exit_code == 0 else "error"
+    t["exit"], t["t1"] = exit_code, time.time()
+    if exit_code == 0: t["pct"] = 100
+    _act_notify()
+
+def _track_line(t, line):
+    s = line.strip()
+    if not s: return
+    t["last"] = s[:120]
+    found = _PCT_RE.findall(s)
+    if found:
+        try:
+            v = float(found[-1])
+            if 0 <= v <= 100: t["pct"] = v
+        except ValueError: pass
+
+def progress(pct=None, msg=""):
+    # доступно ИИ в py-командах: progress(40, "обработано 4 из 10")
+    t = getattr(_CUR, "task", None)
+    if t is None: return
+    if pct is not None: t["pct"] = max(0.0, min(100.0, float(pct)))
+    if msg: t["last"] = str(msg)[:120]
+    _act_notify()
+
+class _LogBuf:
+    def __init__(self):
+        self.head, self.tail, self.cut = [], deque(maxlen=300), False
+    def add(self, s):
+        if len(self.head) < 80: self.head.append(s)
+        else:
+            if len(self.tail) == self.tail.maxlen: self.cut = True
+            self.tail.append(s)
+    def text(self):
+        return "".join(self.head) + ("\n[...часть вывода пропущена...]\n" if self.cut else "") + "".join(self.tail)
+
 def send_image(path: str, caption: str = "", _img_list=None):
     p = Path(path)
     if not p.exists():
@@ -434,6 +514,7 @@ AGENT_NS = {
     "grep": grep,
     "make_link": make_link,
     "sh": sh,
+    "progress": progress,
     "brw": brw,
     "os": os,
     "Path": Path,
@@ -564,23 +645,27 @@ def _run_dsl(lang: str, code: str, img_list=None) -> str:
         return make_link(link_path, sources, base_dir=base_dir, zip_name=zip_name)
     return f"[unknown lang: {lang}]"
 
-def _spawn_background(cmd_id: str, lang: str, code: str, alarm_msg: str):
+def _spawn_background(cmd_id: str, lang: str, code: str, alarm_msg: str, task: dict):
     def _worker():
-        global _ALARM_SEQ
+        _CUR.task = task
         t0 = time.time()
         bg_imgs = []
-        logs = []
+        logs = _LogBuf()
         exit_code = 0
 
         def bg_print(*args, sep=" ", end="\n"):
-            logs.append(sep.join(str(a) for a in args) + end)
+            s = sep.join(str(a) for a in args) + end
+            logs.add(s)
+            _track_line(task, s)
 
         try:
             if lang == "sh":
-                p = subprocess.run(code, shell=True, capture_output=True, text=True)
-                exit_code = p.returncode
-                if p.stdout: logs.append(p.stdout)
-                if p.stderr: logs.append("\n[STDERR]\n" + p.stderr)
+                proc = subprocess.Popen(code, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                        text=True, bufsize=1, errors="replace")
+                for line in proc.stdout:  # \r от tqdm тоже превращается в перевод строки
+                    logs.add(line)
+                    _track_line(task, line)
+                exit_code = proc.wait()
             elif lang == "py":
                 bg_ns = {
                     **AGENT_NS,
@@ -589,13 +674,14 @@ def _spawn_background(cmd_id: str, lang: str, code: str, alarm_msg: str):
                 }
                 exec(compile(code, f"<bg_cmd_{cmd_id}>", "exec"), bg_ns)
             else:
-                logs.append(_run_dsl(lang, code, img_list=bg_imgs))
+                bg_print(_run_dsl(lang, code, img_list=bg_imgs))
         except Exception:
             exit_code = 1
-            logs.append("\n[STDERR]\n" + traceback.format_exc())
+            logs.add("\n[STDERR]\n" + traceback.format_exc())
 
         dt_ms = int((time.time() - t0) * 1000)
-        full_out = "".join(logs).strip() or "(ok)"
+        full_out = logs.text().strip() or "(ok)"
+        _act_finish(task, exit_code)
         _ALARM_QUEUE.append({
             "id": cmd_id,
             "alarm": alarm_msg,
@@ -629,8 +715,11 @@ def _on_exec(_):
         alarm_msg = (m_al.group(1) or "").strip().strip('"').strip("'") or "Фоновая задача завершена"
         code = "\n".join(lines[1:])
 
+    task = _act_start(cmd_id, lang, code, alarm_msg)
+    _CUR.task = task
+
     if alarm_msg is not None:
-        _spawn_background(cmd_id, lang, code, alarm_msg)
+        _spawn_background(cmd_id, lang, code, alarm_msg, task)
         with _WIDGET_LOCK:
             _EXEC_SEQ += 1
             seq = f"{int(time.time()*1000)}-{_EXEC_SEQ}"
@@ -661,6 +750,7 @@ def _on_exec(_):
         traceback.print_exc(file=buf_err)
 
     dt_ms = int((time.time() - t0) * 1000)
+    _act_finish(task, exit_code)
     full_out = buf_out.getvalue()
     if buf_err.getvalue():
         full_out += ("\n[STDERR]\n" if full_out else "[STDERR]\n") + buf_err.getvalue()
