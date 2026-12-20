@@ -19,26 +19,80 @@ except ImportError:
 brw = get_browser()
 
 # ======================= ИКОНКИ =======================
-# Единое место для всех иконок интерфейса. Значение — ссылка (https://...) или data:-URI.
-# None = пока используется эмодзи из EMOJI. Чтобы заменить эмодзи на свой SVG — впиши сюда ссылку.
-ICONS = {
-    "wordmark": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYxIiBoZWlnaHQ9IjYwIiB2aWV3Qm94PSIwIDAgMTYxIDYwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMCAwKSIgZD0iTTE1LjY5OCA0MC42NDVMMTUuNjk4IDQ1LjE2MVExMy4yODEgNDcuMDQxIDEwLjU5NiA0Ny4wNDFRNi4yOTkgNDcuMDQxIDMuOTU1IDQyLjY0NlExLjYxMSAzOC4yNTIgMS42MTEgMzAuMDk4UTEuNjExIDIxLjk0MyAzLjk2NyAxNy4zNTRRNi4zMjMgMTIuNzY0IDEwLjY5MyAxMi43NjRRMTIuNzkzIDEyLjc2NCAxNS4zMDggMTQuNDk3TDE1LjMwOCAxOC44NDNRMTMuMTU5IDE2Ljc0MyAxMS4wMTEgMTYuNzQzUTguNDIzIDE2Ljc0MyA3LjI2MyAxOS43ODNRNi4xMDQgMjIuODIyIDYuMTA0IDI5LjkwMlE2LjEwNCAzNi45MDkgNy4yNzUgMzkuOTg1UTguNDQ3IDQzLjA2MiAxMS4xNTcgNDMuMDYyUTEzLjAxMyA0My4wNjIgMTUuNjk4IDQwLjY0NVpNMzAuMDA1IDQxLjQwMUwzMC4wMDUgNDUuMjU5UTI3LjkzIDQ3LjIxMiAyNS40MzkgNDcuMjEyUTIyLjA3IDQ3LjIxMiAyMC4yMTUgNDQuMTg1UTE4LjM1OSA0MS4xNTcgMTguMzU5IDM1LjQ5M1ExOC4zNTkgMjkuOTc2IDE5Ljk4MyAyNi45MTJRMjEuNjA2IDIzLjg0OCAyNC41MTIgMjMuODQ4UTMwLjU2NiAyMy44NDggMzAuNDQ0IDM2LjM5NkwyMi4yNDEgMzYuMzk2UTIyLjI0MSA0My41OTkgMjYuMTk2IDQzLjU5OVEyOC4zNDUgNDMuNTk5IDMwLjAwNSA0MS40MDFaTTIyLjE5MiAzMy40OTFMMjYuNTYzIDMzLjQ5MVEyNi41NjMgMjcuMjQxIDI0LjI5MiAyNy4yNDFRMjIuMTkyIDI3LjI0MSAyMi4xOTIgMzMuNDkxWk03My40NjIgNDIuNUw3My40NjIgNDUuNDU0UTcxLjYzMSA0Ny4wOSA3MC40MzUgNDcuMDlRNjguMjYyIDQ3LjA5IDY3LjU3OCA0NC4zMDdRNjUuNDMgNDcuMjEyIDYzLjMzIDQ3LjIxMlE2MS41OTcgNDcuMjEyIDYwLjI5MSA0NS41NFE1OC45ODQgNDMuODY3IDU4Ljk4NCA0MS41OTdRNTguOTg0IDM4Ljk4NCA2MC44MTUgMzcuMTUzUTYyLjY0NiAzNS4zMjIgNjcuNDMyIDMyLjU2M0w2Ny40MzIgMzAuNDM5UTY3LjQzMiAyNy41NTkgNjUuMTEyIDI3LjU1OVE2Mi43NDQgMjcuNTU5IDU5LjUyMSAzMS4xOTZMNTkuNTIxIDI2LjcwNFE2Mi41IDIzLjg0OCA2NS40MyAyMy44NDhRNjcuODcxIDIzLjg0OCA2OS41OTIgMjUuNDU5UTcxLjMxMyAyNy4wNyA3MS4zMTMgMjkuODA1TDcxLjMxMyA0Mi4zMDVRNzEuMzEzIDQzLjU5OSA3MS45MjQgNDMuNTk5UTcyLjI5IDQzLjU5OSA3My40NjIgNDIuNVpNNjcuNDMyIDQwLjk2Mkw2Ny40MzIgMzUuMjQ5UTYyLjgxNyAzOC4wMzIgNjIuODE3IDQxLjAxMVE2Mi44MTcgNDIuMTA5IDYzLjM1NCA0Mi44MDVRNjMuODkyIDQzLjUwMSA2NC43MjIgNDMuNTAxUTY1Ljc0NyA0My41MDEgNjYuNTg5IDQyLjM5UTY3LjQzMiA0MS4yNzkgNjcuNDMyIDQwLjk2MlpNNzYuMzE4IDQ2LjYwMkw3Ni4zMTggMTMuMjAzTDgwLjIyNSAxMy4yMDNMODAuMjI1IDI1LjYwNUw4MC4zMjIgMjUuNjA1UTgxLjM3MiAyMy44NDggODMuNzE2IDIzLjg0OFE4Ni4zNzcgMjMuODQ4IDg4LjE5NiAyNi43NzdROTAuMDE1IDI5LjcwNyA5MC4wMTUgMzUuMjk4UTkwLjAxNSA0MC44NCA4OC4yMDggNDMuODkyUTg2LjQwMSA0Ni45NDMgODMuNjE4IDQ2Ljk0M1E4MS42NDEgNDYuOTQzIDgwLjIyNSA0NS4zMDhMODAuMjI1IDQ2LjYwMlpNODAuMjI1IDI5LjYwOUw4MC4yMjUgNDEuMTA4UTgxLjI1IDQzLjI1NyA4Mi44NjEgNDMuMjU3UTg2LjAzNSA0My4yNTcgODYuMDM1IDM1LjI0OVE4Ni4wMzUgMzEuNTYzIDg1LjEzMiAyOS41NjFRODQuMjI5IDI3LjU1OSA4Mi42MTcgMjcuNTU5UTgxLjYxNiAyNy41NTkgODAuOTIgMjguNDc0UTgwLjIyNSAyOS4zOSA4MC4yMjUgMjkuNjA5WiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMCAwKSIgZD0iTTEwMC4wOTggMzMuNzExTDEwMC4wOTggNDYuNjAyTDkyLjYwMyA0Ni42MDJMOTIuNjAzIDExLjU5MkwxMDAuNjg0IDExLjU5MlExMDUuNDkzIDExLjU5MiAxMDcuODI1IDEyLjgxM1ExMTAuMTU2IDE0LjAzMyAxMTAuMTU2IDE3Ljc5M0wxMTAuMTU2IDI3LjUxUTExMC4xNTYgMzAuOTUyIDEwOC4yNTIgMzIuMzhRMTA2LjM0OCAzMy44MDkgMTAwLjA5OCAzMy43MTFaTTEwMi42NjEgMjYuODUxTDEwMi42NjEgMTguNDUyUTEwMi42NjEgMTYuNTk3IDEwMC4wOTggMTYuNTk3TDEwMC4wOTggMjguNzA2UTEwMi42NjEgMjguNzA2IDEwMi42NjEgMjYuODUxWk0xMjYuNzgyIDQ2LjYwMkwxMTkuODI0IDQ2LjYwMkwxMTkuODI0IDExLjU5MkwxMjYuNzgyIDExLjU5MlpNMTU5Ljc2NiA0Ni42MDJMMTU1LjM3MSA0Ni42MDJRMTUwLjY1OSA0Ni42MDIgMTQ5LjczMSA0NS4xODZRMTQ4LjgwNCA0My43NyAxNDguODA0IDM5Ljc0MUwxNDguODA0IDIyLjQ1NkwxNDUuNzAzIDIyLjQ1NkwxNDUuNzAzIDE4LjI1N0wxNDguODA0IDE4LjI1N0wxNDguODA0IDEyLjU0NEwxNTUuNzYyIDEyLjU0NEwxNTUuNzYyIDE4LjI1N0wxNTkuNTIxIDE4LjI1N0wxNTkuNTIxIDIyLjQ1NkwxNTUuNzYyIDIyLjQ1NkwxNTUuNzYyIDM5LjY5MlExNTUuNzYyIDQwLjkzOCAxNTYuNTA2IDQxLjM2NVExNTcuMjUxIDQxLjc5MiAxNTkuNzY2IDQxLjc5MloiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0xMTguMzExIDE2LjY5NEwxMTEuMzUzIDE2LjY5NEwxMTEuMzUzIDExLjU5MkwxMTguMzExIDExLjU5MlpNMTE4LjMxMSA0Ni42MDJMMTExLjM1MyA0Ni42MDJMMTExLjM1MyAxOC4yNTdMMTE4LjMxMSAxOC4yNTdaIiBmaWxsPSIjRkZGRkZGIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgNTEgMTIuNykiIGQ9Ik0wIDBMNC4xMyAwTDQuMTMgMzQuM0wwIDM0LjNaIiBmaWxsPSIjMDAwMEZGIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMzQuNSAxMi43KSIgZD0iTTAgMEw0LjEzIDBMNC4xMyAzNC4zTDAgMzQuM1oiIGZpbGw9IiNGRjAwMDAiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMSA0Mi43IDEyLjcpIiBkPSJNMCAwTDQuMTMgMEw0LjEzIDM0LjNMMCAzNC4zWiIgZmlsbD0iIzAwRkYwMCIvPjwvZz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDEyOC4yNSAxMi4wNykiIGQ9Ik0wIDI4Ljk0OUwwIDUuOTgxQzAgMS45OTQgMi43NTkgMCA4LjI3NiAwQzEwLjQwOCAwIDEyLjI4NCAwLjQ2NCAxMy45MDMgMS4zOTFDMTUuNTIzIDIuMzE5IDE2LjMzMyAzLjc2OCAxNi4zMzMgNS43MzdMMTYuMzMzIDI5LjE5M0MxNi4zMzMgMzMuMDE4IDEzLjY0NyAzNC45MyA4LjI3NiAzNC45M0MyLjc1OSAzNC45MyAwIDMyLjkzNiAwIDI4Ljk0OVpNOS4zNzUgMjkuMTQ0TDkuMzc1IDUuNzg2QzkuMzc1IDQuODU4IDguOTc2IDQuMzk0IDguMTc4IDQuMzk0QzcuMzY1IDQuMzk0IDYuOTU4IDQuODU4IDYuOTU4IDUuNzg2TDYuOTU4IDI5LjE0NEM2Ljk1OCAzMC4xMDQgNy4zNjUgMzAuNTg0IDguMTc4IDMwLjU4NEM4Ljk3NiAzMC41ODQgOS4zNzUgMzAuMTA0IDkuMzc1IDI5LjE0NFoiIGZpbGw9IiNGRkZGRkYiLz48L2c+PC9nPjwvc3ZnPgo=",
-    "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsElEQVR42tWWO1LCUBSGv8vQ0GUce8HaGbMDcQc0tD5WgDsgS9AVgDWFsILACowuAOKMlQ2hcLQ7FgkzSQh53MQw/Jk093X+Oec/DzgWCHQFbAEZWkjks4YCIiCvIDbIIO+7jZzG7wAb6GYcNYMzjyArkF5pAgI9YKThtDbwAmJpExAwEox/vBtnn5GVk7ULPAELYBM7PwQxdeNubYMb/FMAJn07ooFJ3w7daoNMo9dkpRuCsJg2+FrIgHJB9YC3aDikW4iA+GIyQkuWAq+AA8cJmijkgTjjecEIOpUSULsP6mRFIQJXYeVXYNDVLkT7LmcgVwgbKQIsU7hN4Da26JXxQF7DRtAH7NjGDFSihpo5X05Pv2XHBFnH0jZX/WhqplQUPy1jz84GeADlleqGmpj53VGN0w41NRUdRevXC0rvPMgYZ1/MdQmk43zpgLrWufqfIShFwDkogYSud1m3Bwimmy2MQxBwqi3PxQnEm0evVgLKn//CA+ZA/LG7Ng8kjVUjqVgPWQSsmBdMYH3jLi5qIRCk404n63x/ndblga0W7g+RhmESY6ADPMfqw/HjD5CbivbjkVzyAAAAAElFTkSuQmCC",
-    "ok": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Zz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0yOS41IDE2QzI5LjUgMjMuNDU2IDIzLjQ1NiAyOS41IDE2IDI5LjVDOC41NDQgMjkuNSAyLjUgMjMuNDU2IDIuNSAxNkMyLjUgOC41NDQgOC41NDQgMi41IDE2IDIuNUMyMy40NTYgMi41IDI5LjUgOC41NDQgMjkuNSAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODFjOTk1IiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PGc+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC43Njc4NzUgMC42NDA1OTkgLTAuNjQwNTk5IDAuNzY3ODc1IDcuOTU1IDE3Ljk0NSkiIGQ9Ik0wIDBMOC45NTQgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODFjOTk1IiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoLTAuNjQxMjk4IDAuNzY3MjkyIDAuNzY3MjkyIDAuNjQxMjk4IDI0LjE2NiAxMC4xNjMpIiBkPSJNMCAwTDE3Ljg1MiAwIiBmaWxsPSJub25lIiBzdHJva2U9IiM4MWM5OTUiIHN0cm9rZS13aWR0aD0iMyIvPjwvZz48L2c+PC9nPjwvc3ZnPgo=",
-    "err": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Zz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0yOS41IDE2QzI5LjUgMjMuNDU2IDIzLjQ1NiAyOS41IDE2IDI5LjVDOC41NDQgMjkuNSAyLjUgMjMuNDU2IDIuNSAxNkMyLjUgOC41NDQgOC41NDQgMi41IDE2IDIuNUMyMy40NTYgMi41IDI5LjUgOC41NDQgMjkuNSAxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI4YjgyIiBzdHJva2Utd2lkdGg9IjUiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMC42NTg5MyAwLjc1MjIwNCAtMC43NTIyMDQgMC42NTg5MyA5LjU2NyA4LjY1NykiIGQ9Ik0wIDBMMTkuNTI1IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyOGI4MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KC0wLjY1ODkzIDAuNzUyMjA0IDAuNzUyMjA0IDAuNjU4OTMgMjIuNDMzIDguNjU3KSIgZD0iTTAgMEwxOS41MjUgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjI4YjgyIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9nPjwvc3ZnPgo=",
-    "run": None,      # задача выполняется
-    "bg": None,       # фоновая задача
-    "folder": None,
-    "file": None,
-    "link": None,     # .cblink
-    "zip": None,
-    "image": None,
+# Иконки лежат в репозитории (папка icons/). При запуске ячейка скачивает их и встраивает в страницу (data URI).
+# Не скачалось — берётся кэш; нет кэша — остаётся эмодзи из EMOJI. Заменить иконку: поменяй файл в репозитории
+# или впиши в ICON_FILES другое имя файла (или полную ссылку https://...). Нет значения в ICON_FILES -> эмодзи.
+import urllib.request, concurrent.futures
+import base64 as _b64
+ICON_REPO = "https://raw.githubusercontent.com/oorraanngee/CellabPilot/refs/heads/main/icons/"
+ICON_FILES = {
+    "folder": "Folder.svg", "workspace": "Folder_workspace.svg",
+    "run": "Watch.svg", "bg": "Bell.svg", "ok": "Check_mark.svg", "err": "Cross.svg", "warn": "Warning.svg",
+    "file": "text_file.svg", "zip": "zip_file.svg", "link": "cblink_file.svg", "link404": "Magnifying_glass.svg",
+    "pycache": "Folder_pycache.svg", "gd_workspace": "Google_Drive_Folder-Workspace.svg",
+    "gd_folder": "Google_Drive_Folder.svg", "gd_system": "Google_Drive_System_Folder.svg", "sys_folder": "System_folder.svg",
+    "back": "Left_arrow_white.svg", "fwd": "Right_arrow_white.svg", "up": "Up_arrow_white.svg", "refresh": "Update_white.svg",
+    "download": "Download_white.svg", "save": "Floppy_disk.svg", "globe": "Globe_with_meridians.svg",
+    # без иконки (остаётся эмодзи): "image"
 }
-EMOJI = {"run": "⏳", "bg": "🔔", "folder": "📁", "file": "📄", "link": "🔗", "zip": "📦", "image": "🖼"}
+ICON_RECOLOR = {"ok": ("#FFFFFF", "#81c995"), "err": ("#FFFFFF", "#f28b82")}   # белые штрихи -> зелёный / красный
+EMOJI = {"run": "⏳", "bg": "🔔", "ok": "✅", "err": "❌", "warn": "⚠️", "folder": "📁", "file": "📄", "link": "🔗",
+         "link404": "✖", "zip": "📦", "image": "🖼", "pycache": "📁", "gd_workspace": "📁", "gd_folder": "📁",
+         "gd_system": "📁", "sys_folder": "📁", "workspace": "📁", "logo": ""}
+_ICON_CACHE = Path("/content/.clp_icon_cache")
+try: _ICON_CACHE.mkdir(parents=True, exist_ok=True)
+except Exception: pass
 
-def ic(name, cls="ic"):
-    v = ICONS.get(name)
-    return f'<img class="{cls}" src="{v}">' if v else EMOJI.get(name, "")
+def _fetch_icon(key):
+    fname = ICON_FILES[key]
+    url = fname if fname.startswith("http") else ICON_REPO + fname
+    cp = _ICON_CACHE / (key + ".svg")
+    data = None
+    try:
+        with urllib.request.urlopen(url, timeout=8) as r:
+            data = r.read()
+        try: cp.write_bytes(data)
+        except Exception: pass
+    except Exception:
+        if cp.exists(): data = cp.read_bytes()
+    if not data: return key, None
+    if key in ICON_RECOLOR:
+        data = data.decode("utf-8", "ignore").replace(*ICON_RECOLOR[key]).encode("utf-8")
+    return key, "data:image/svg+xml;base64," + _b64.b64encode(data).decode()
+
+with concurrent.futures.ThreadPoolExecutor(8) as _ex:
+    _loaded = dict(_ex.map(_fetch_icon, list(ICON_FILES)))
+ICONS = {"wordmark": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYxIiBoZWlnaHQ9IjYwIiB2aWV3Qm94PSIwIDAgMTYxIDYwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMCAwKSIgZD0iTTE1LjY5OCA0MC42NDVMMTUuNjk4IDQ1LjE2MVExMy4yODEgNDcuMDQxIDEwLjU5NiA0Ny4wNDFRNi4yOTkgNDcuMDQxIDMuOTU1IDQyLjY0NlExLjYxMSAzOC4yNTIgMS42MTEgMzAuMDk4UTEuNjExIDIxLjk0MyAzLjk2NyAxNy4zNTRRNi4zMjMgMTIuNzY0IDEwLjY5MyAxMi43NjRRMTIuNzkzIDEyLjc2NCAxNS4zMDggMTQuNDk3TDE1LjMwOCAxOC44NDNRMTMuMTU5IDE2Ljc0MyAxMS4wMTEgMTYuNzQzUTguNDIzIDE2Ljc0MyA3LjI2MyAxOS43ODNRNi4xMDQgMjIuODIyIDYuMTA0IDI5LjkwMlE2LjEwNCAzNi45MDkgNy4yNzUgMzkuOTg1UTguNDQ3IDQzLjA2MiAxMS4xNTcgNDMuMDYyUTEzLjAxMyA0My4wNjIgMTUuNjk4IDQwLjY0NVpNMzAuMDA1IDQxLjQwMUwzMC4wMDUgNDUuMjU5UTI3LjkzIDQ3LjIxMiAyNS40MzkgNDcuMjEyUTIyLjA3IDQ3LjIxMiAyMC4yMTUgNDQuMTg1UTE4LjM1OSA0MS4xNTcgMTguMzU5IDM1LjQ5M1ExOC4zNTkgMjkuOTc2IDE5Ljk4MyAyNi45MTJRMjEuNjA2IDIzLjg0OCAyNC41MTIgMjMuODQ4UTMwLjU2NiAyMy44NDggMzAuNDQ0IDM2LjM5NkwyMi4yNDEgMzYuMzk2UTIyLjI0MSA0My41OTkgMjYuMTk2IDQzLjU5OVEyOC4zNDUgNDMuNTk5IDMwLjAwNSA0MS40MDFaTTIyLjE5MiAzMy40OTFMMjYuNTYzIDMzLjQ5MVEyNi41NjMgMjcuMjQxIDI0LjI5MiAyNy4yNDFRMjIuMTkyIDI3LjI0MSAyMi4xOTIgMzMuNDkxWk03My40NjIgNDIuNUw3My40NjIgNDUuNDU0UTcxLjYzMSA0Ny4wOSA3MC40MzUgNDcuMDlRNjguMjYyIDQ3LjA5IDY3LjU3OCA0NC4zMDdRNjUuNDMgNDcuMjEyIDYzLjMzIDQ3LjIxMlE2MS41OTcgNDcuMjEyIDYwLjI5MSA0NS41NFE1OC45ODQgNDMuODY3IDU4Ljk4NCA0MS41OTdRNTguOTg0IDM4Ljk4NCA2MC44MTUgMzcuMTUzUTYyLjY0NiAzNS4zMjIgNjcuNDMyIDMyLjU2M0w2Ny40MzIgMzAuNDM5UTY3LjQzMiAyNy41NTkgNjUuMTEyIDI3LjU1OVE2Mi43NDQgMjcuNTU5IDU5LjUyMSAzMS4xOTZMNTkuNTIxIDI2LjcwNFE2Mi41IDIzLjg0OCA2NS40MyAyMy44NDhRNjcuODcxIDIzLjg0OCA2OS41OTIgMjUuNDU5UTcxLjMxMyAyNy4wNyA3MS4zMTMgMjkuODA1TDcxLjMxMyA0Mi4zMDVRNzEuMzEzIDQzLjU5OSA3MS45MjQgNDMuNTk5UTcyLjI5IDQzLjU5OSA3My40NjIgNDIuNVpNNjcuNDMyIDQwLjk2Mkw2Ny40MzIgMzUuMjQ5UTYyLjgxNyAzOC4wMzIgNjIuODE3IDQxLjAxMVE2Mi44MTcgNDIuMTA5IDYzLjM1NCA0Mi44MDVRNjMuODkyIDQzLjUwMSA2NC43MjIgNDMuNTAxUTY1Ljc0NyA0My41MDEgNjYuNTg5IDQyLjM5UTY3LjQzMiA0MS4yNzkgNjcuNDMyIDQwLjk2MlpNNzYuMzE4IDQ2LjYwMkw3Ni4zMTggMTMuMjAzTDgwLjIyNSAxMy4yMDNMODAuMjI1IDI1LjYwNUw4MC4zMjIgMjUuNjA1UTgxLjM3MiAyMy44NDggODMuNzE2IDIzLjg0OFE4Ni4zNzcgMjMuODQ4IDg4LjE5NiAyNi43NzdROTAuMDE1IDI5LjcwNyA5MC4wMTUgMzUuMjk4UTkwLjAxNSA0MC44NCA4OC4yMDggNDMuODkyUTg2LjQwMSA0Ni45NDMgODMuNjE4IDQ2Ljk0M1E4MS42NDEgNDYuOTQzIDgwLjIyNSA0NS4zMDhMODAuMjI1IDQ2LjYwMlpNODAuMjI1IDI5LjYwOUw4MC4yMjUgNDEuMTA4UTgxLjI1IDQzLjI1NyA4Mi44NjEgNDMuMjU3UTg2LjAzNSA0My4yNTcgODYuMDM1IDM1LjI0OVE4Ni4wMzUgMzEuNTYzIDg1LjEzMiAyOS41NjFRODQuMjI5IDI3LjU1OSA4Mi42MTcgMjcuNTU5UTgxLjYxNiAyNy41NTkgODAuOTIgMjguNDc0UTgwLjIyNSAyOS4zOSA4MC4yMjUgMjkuNjA5WiIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMCAwKSIgZD0iTTEwMC4wOTggMzMuNzExTDEwMC4wOTggNDYuNjAyTDkyLjYwMyA0Ni42MDJMOTIuNjAzIDExLjU5MkwxMDAuNjg0IDExLjU5MlExMDUuNDkzIDExLjU5MiAxMDcuODI1IDEyLjgxM1ExMTAuMTU2IDE0LjAzMyAxMTAuMTU2IDE3Ljc5M0wxMTAuMTU2IDI3LjUxUTExMC4xNTYgMzAuOTUyIDEwOC4yNTIgMzIuMzhRMTA2LjM0OCAzMy44MDkgMTAwLjA5OCAzMy43MTFaTTEwMi42NjEgMjYuODUxTDEwMi42NjEgMTguNDUyUTEwMi42NjEgMTYuNTk3IDEwMC4wOTggMTYuNTk3TDEwMC4wOTggMjguNzA2UTEwMi42NjEgMjguNzA2IDEwMi42NjEgMjYuODUxWk0xMjYuNzgyIDQ2LjYwMkwxMTkuODI0IDQ2LjYwMkwxMTkuODI0IDExLjU5MkwxMjYuNzgyIDExLjU5MlpNMTU5Ljc2NiA0Ni42MDJMMTU1LjM3MSA0Ni42MDJRMTUwLjY1OSA0Ni42MDIgMTQ5LjczMSA0NS4xODZRMTQ4LjgwNCA0My43NyAxNDguODA0IDM5Ljc0MUwxNDguODA0IDIyLjQ1NkwxNDUuNzAzIDIyLjQ1NkwxNDUuNzAzIDE4LjI1N0wxNDguODA0IDE4LjI1N0wxNDguODA0IDEyLjU0NEwxNTUuNzYyIDEyLjU0NEwxNTUuNzYyIDE4LjI1N0wxNTkuNTIxIDE4LjI1N0wxNTkuNTIxIDIyLjQ1NkwxNTUuNzYyIDIyLjQ1NkwxNTUuNzYyIDM5LjY5MlExNTUuNzYyIDQwLjkzOCAxNTYuNTA2IDQxLjM2NVExNTcuMjUxIDQxLjc5MiAxNTkuNzY2IDQxLjc5MloiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDAgMCkiIGQ9Ik0xMTguMzExIDE2LjY5NEwxMTEuMzUzIDE2LjY5NEwxMTEuMzUzIDExLjU5MkwxMTguMzExIDExLjU5MlpNMTE4LjMxMSA0Ni42MDJMMTExLjM1MyA0Ni42MDJMMTExLjM1MyAxOC4yNTdMMTE4LjMxMSAxOC4yNTdaIiBmaWxsPSIjRkZGRkZGIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgNTEgMTIuNykiIGQ9Ik0wIDBMNC4xMyAwTDQuMTMgMzQuM0wwIDM0LjNaIiBmaWxsPSIjMDAwMEZGIi8+PC9nPjxnPjxwYXRoIHRyYW5zZm9ybT0ibWF0cml4KDEgMCAwIDEgMzQuNSAxMi43KSIgZD0iTTAgMEw0LjEzIDBMNC4xMyAzNC4zTDAgMzQuM1oiIGZpbGw9IiNGRjAwMDAiLz48L2c+PGc+PHBhdGggdHJhbnNmb3JtPSJtYXRyaXgoMSAwIDAgMSA0Mi43IDEyLjcpIiBkPSJNMCAwTDQuMTMgMEw0LjEzIDM0LjNMMCAzNC4zWiIgZmlsbD0iIzAwRkYwMCIvPjwvZz48Zz48cGF0aCB0cmFuc2Zvcm09Im1hdHJpeCgxIDAgMCAxIDEyOC4yNSAxMi4wNykiIGQ9Ik0wIDI4Ljk0OUwwIDUuOTgxQzAgMS45OTQgMi43NTkgMCA4LjI3NiAwQzEwLjQwOCAwIDEyLjI4NCAwLjQ2NCAxMy45MDMgMS4zOTFDMTUuNTIzIDIuMzE5IDE2LjMzMyAzLjc2OCAxNi4zMzMgNS43MzdMMTYuMzMzIDI5LjE5M0MxNi4zMzMgMzMuMDE4IDEzLjY0NyAzNC45MyA4LjI3NiAzNC45M0MyLjc1OSAzNC45MyAwIDMyLjkzNiAwIDI4Ljk0OVpNOS4zNzUgMjkuMTQ0TDkuMzc1IDUuNzg2QzkuMzc1IDQuODU4IDguOTc2IDQuMzk0IDguMTc4IDQuMzk0QzcuMzY1IDQuMzk0IDYuOTU4IDQuODU4IDYuOTU4IDUuNzg2TDYuOTU4IDI5LjE0NEM2Ljk1OCAzMC4xMDQgNy4zNjUgMzAuNTg0IDguMTc4IDMwLjU4NEM4Ljk3NiAzMC41ODQgOS4zNzUgMzAuMTA0IDkuMzc1IDI5LjE0NFoiIGZpbGw9IiNGRkZGRkYiLz48L2c+PC9nPjwvc3ZnPgo=", "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABsElEQVR42tWWO1LCUBSGv8vQ0GUce8HaGbMDcQc0tD5WgDsgS9AVgDWFsILACowuAOKMlQ2hcLQ7FgkzSQh53MQw/Jk093X+Oec/DzgWCHQFbAEZWkjks4YCIiCvIDbIIO+7jZzG7wAb6GYcNYMzjyArkF5pAgI9YKThtDbwAmJpExAwEox/vBtnn5GVk7ULPAELYBM7PwQxdeNubYMb/FMAJn07ooFJ3w7daoNMo9dkpRuCsJg2+FrIgHJB9YC3aDikW4iA+GIyQkuWAq+AA8cJmijkgTjjecEIOpUSULsP6mRFIQJXYeVXYNDVLkT7LmcgVwgbKQIsU7hN4Da26JXxQF7DRtAH7NjGDFSihpo5X05Pv2XHBFnH0jZX/WhqplQUPy1jz84GeADlleqGmpj53VGN0w41NRUdRevXC0rvPMgYZ1/MdQmk43zpgLrWufqfIShFwDkogYSud1m3Bwimmy2MQxBwqi3PxQnEm0evVgLKn//CA+ZA/LG7Ng8kjVUjqVgPWQSsmBdMYH3jLi5qIRCk404n63x/ndblga0W7g+RhmESY6ADPMfqw/HjD5CbivbjkVzyAAAAAElFTkSuQmCC"}
+ICONS.update({k: v for k, v in _loaded.items() if v})
+_missing = [k for k in ICON_FILES if k not in ICONS]
+if _missing:
+    print("Иконки не загрузились (вместо них эмодзи):", ", ".join(_missing))
+
+def ic(name, cls=""):
+    if name in ICONS:
+        return f'<span class="clpi clpi-{name} {cls}"></span>'
+    return EMOJI.get(name, "")
+
+GD_SYSTEM_NAMES = {"Colab Notebooks", ".Trash", ".shortcut-targets-by-id", ".Encrypted"}
+COLAB_SYSTEM_NAMES = {"sample_data", ".config", ".clp_icon_cache", ".ipynb_checkpoints"}
+
+def folder_icon(p):
+    s = str(p)
+    if p.name == "__pycache__": return "pycache"
+    if s == "/content/workspace": return "workspace"
+    if s == "/content/drive/MyDrive/workspace": return "gd_workspace"
+    if s == "/content/drive" or s.startswith("/content/drive/"):
+        return "gd_system" if (p.name in GD_SYSTEM_NAMES or p.name.startswith(".Trash")) else "gd_folder"
+    if not (s == "/content" or s.startswith("/content/")): return "sys_folder"
+    if p.parent == Path("/content") and p.name in COLAB_SYSTEM_NAMES: return "sys_folder"
+    return "folder"
+
+def _cblink_broken(p):
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return any(not Path(s).exists() for s in data.get("sources", []))
+    except Exception:
+        return False
 # =======================================================
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico"}
@@ -57,7 +111,7 @@ clipboard_item = None
 
 stale_banner = widgets.HTML(
     '<div id="clp-stale-banner" style="display:none;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:8px 12px;margin-bottom:6px;font-weight:700;">'
-    '⚠️ Сессия Colab устарела или ядро перезапущено — кнопки неактивны. Перезапустите Ячейку 2 (▶)!'
+    + ic('warn') + ' Сессия Colab устарела или ядро перезапущено — кнопки неактивны. Перезапустите Ячейку 2 (▶)!'
     '</div>'
 )
 ack_html = widgets.HTML(value='<span id="clp-ack" data-ts="init"></span>')
@@ -233,9 +287,9 @@ def show_item(p: Path):
         return
 
     if p.is_dir():
-        btn_download.description = "📦 Скачать ZIP"
+        btn_download.description = "Скачать ZIP"
         btn_download.disabled = False
-        info_label.value = f"<b>📁 {html.escape(p.name)}</b><br><small style='color:#9aa0a6'>{html.escape(str(p))}</small>"
+        info_label.value = f"<b>{ic(folder_icon(p))} {html.escape(p.name)}</b><br><small style='color:#9aa0a6'>{html.escape(str(p))}</small>"
         hide_previews()
         return
 
@@ -246,20 +300,20 @@ def show_item(p: Path):
     btn_download.disabled = False
 
     if ext == ".cblink":
-        btn_download.description = "⬇ Скачать ZIP"
+        btn_download.description = "Скачать ZIP"
         hide_previews()
         preview_bundle.layout.display = ""
         try:
             zip_name, entries = resolve_cblink(p)
             tot = sum(e[2] for e in entries)
             rows = [
-                f"<div style='color:#f28b82;'>✖ {html.escape(arc)}</div>" if sp is None
-                else f"<div style='display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #2b2f38;'><span>📄 {html.escape(arc)}</span><span style='color:#9aa0a6'>{human_size(fsz)}</span></div>"
+                f"<div style='color:#f28b82;'>{ic('link404')} {html.escape(arc)} <span style='color:#9aa0a6'>— файл не найден</span></div>" if sp is None
+                else f"<div style='display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #2b2f38;'><span>{ic('file')} {html.escape(arc)}</span><span style='color:#9aa0a6'>{human_size(fsz)}</span></div>"
                 for sp, arc, fsz in entries
             ]
             preview_bundle.value = (
                 f"<div style='background:#181a1f;border:1px solid #3c4049;border-radius:6px;padding:10px;color:#e6e8ec;max-height:290px;overflow-y:auto;'>"
-                f"<div style='font-weight:700;margin-bottom:4px;color:#8ab4f8;'>🔗 Ярлык → {html.escape(zip_name)}</div>"
+                f"<div style='font-weight:700;margin-bottom:4px;color:#8ab4f8;'>{ic('link')} Ярлык → {html.escape(zip_name)}</div>"
                 f"<div style='font-size:11px;color:#9aa0a6;margin-bottom:8px;'>Файлов: {len(entries)} • {human_size(tot)}</div>"
                 + "".join(rows) + "</div>"
             )
@@ -267,7 +321,7 @@ def show_item(p: Path):
             preview_bundle.value = f"<span style='color:#f28b82'>Ошибка ярлыка: {html.escape(str(e))}</span>"
         return
 
-    btn_download.description = "⬇ Скачать"
+    btn_download.description = "Скачать"
 
     if ext == ".zip":
         hide_previews()
@@ -324,11 +378,11 @@ def render_list():
     for it in items:
         is_d = it.is_dir()
         ext = it.suffix.lower()
-        if is_d: icon, sz = ic("folder"), "DIR"
+        if is_d: icon, sz = ic(folder_icon(it)), "DIR"
         else:
             try: sz = human_size(it.stat().st_size)
             except Exception: sz = "?"
-            icon = ic("link") if ext == ".cblink" else (ic("zip") if ext == ".zip" else (ic("image") if ext in IMAGE_EXTS else ic("file")))
+            icon = ic("link404" if _cblink_broken(it) else "link") if ext == ".cblink" else (ic("zip") if ext == ".zip" else (ic("image") if ext in IMAGE_EXTS else ic("file")))
         sel = " win-sel" if selected_path == it else ""
         rows.append(
             f'<div class="win-row{sel}" data-path="{html.escape(str(it), True)}" data-name="{html.escape(it.name, True)}" data-isdir="{1 if is_d else 0}">'
@@ -361,7 +415,7 @@ def navigate(target: Path, rec: bool = True):
     current_dir = res
     selected_path = None
     btn_download.disabled = True
-    btn_download.description = "⬇ Скачать"
+    btn_download.description = "Скачать"
     hide_previews()
     path_bar.value = str(current_dir)
     btn_back.disabled = not back_stack
@@ -403,7 +457,7 @@ def on_save(_):
     try:
         selected_path.write_text(preview_text.value, encoding="utf-8")
         sz = human_size(selected_path.stat().st_size)
-        info_label.value = f"<div style='word-break:break-word;'><b style='color:#81c995'>✅ Сохранено: {html.escape(selected_path.name)}</b> ({sz})</div>"
+        info_label.value = f"<div style='word-break:break-word;'><b style='color:#81c995'>{ic('ok')} Сохранено: {html.escape(selected_path.name)}</b> ({sz})</div>"
         render_list()
     except Exception as e:
         info_label.value = f"<span style='color:#f28b82'>Ошибка сохранения: {html.escape(str(e))}</span>"
@@ -608,34 +662,41 @@ btn_tab_brw.on_click(lambda _: switch_tab(1))
 
 # ======================= ОФОРМЛЕНИЕ =======================
 THEME_CSS = """<style>
-.clp-btn{background:#232730!important;color:#e6e8ec!important;border:1px solid #30343f!important;border-radius:7px!important;box-shadow:none!important;
+.clp-btn{background-color:#232730!important;color:#e6e8ec!important;border:1px solid #30343f!important;border-radius:7px!important;box-shadow:none!important;
   font-family:system-ui,sans-serif!important;font-size:12.5px!important;height:30px!important;line-height:28px!important;padding:0 10px!important;
   margin:2px 3px 2px 0!important;transition:background .12s,border-color .12s!important;cursor:pointer;}
-.clp-btn:hover:not(:disabled){background:#2c313c!important;border-color:#434956!important;}
+.clp-btn:hover:not(:disabled){background-color:#2c313c!important;border-color:#434956!important;}
 .clp-btn:disabled{opacity:.38!important;cursor:default!important;}
-.clp-btn.clp-primary{background:#17335f!important;border-color:#2b5aa8!important;color:#d6e6ff!important;}
-.clp-btn.clp-primary:hover:not(:disabled){background:#1d417a!important;}
-.clp-btn.clp-ok{background:#13351f!important;border-color:#1e8e3e!important;color:#c7f0d4!important;}
-.clp-btn.clp-ok:hover:not(:disabled){background:#194628!important;}
-.clp-btn.clp-warn{background:#3d2f0a!important;border-color:#a37a14!important;color:#fde9a8!important;}
-.clp-btn.clp-bad{background:#3d1517!important;border-color:#a8302d!important;color:#f8c4c1!important;}
-.clp-btn.mod-success,.clp-btn.mod-active{background:#13351f!important;border-color:#1e8e3e!important;color:#c7f0d4!important;}
-.clp-tab{background:transparent!important;border:none!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;
+.clp-btn.clp-primary{background-color:#17335f!important;border-color:#2b5aa8!important;color:#d6e6ff!important;}
+.clp-btn.clp-primary:hover:not(:disabled){background-color:#1d417a!important;}
+.clp-btn.clp-ok{background-color:#13351f!important;border-color:#1e8e3e!important;color:#c7f0d4!important;}
+.clp-btn.clp-ok:hover:not(:disabled){background-color:#194628!important;}
+.clp-btn.clp-warn{background-color:#3d2f0a!important;border-color:#a37a14!important;color:#fde9a8!important;}
+.clp-btn.clp-bad{background-color:#3d1517!important;border-color:#a8302d!important;color:#f8c4c1!important;}
+.clp-btn.mod-success,.clp-btn.mod-active{background-color:#13351f!important;border-color:#1e8e3e!important;color:#c7f0d4!important;}
+.clp-tab{background-color:transparent!important;border:none!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;
   color:#8b929c!important;height:36px!important;font-size:13px!important;font-weight:600!important;font-family:system-ui,sans-serif!important;margin:0 6px 0 0!important;cursor:pointer;}
 .clp-tab:hover{color:#e6e8ec!important;}
 .clp-tab.mod-info{color:#8ab4f8!important;border-bottom-color:#8ab4f8!important;}
 .clp-tabs{border-bottom:1px solid #2a2e38;margin:0 0 10px 0!important;}
-.clp-input input,.clp-input textarea,input.clp-input,textarea.clp-input{background:#101216!important;color:#e6e8ec!important;border:1px solid #2f3440!important;border-radius:7px!important;
+.clp-input input,.clp-input textarea,input.clp-input,textarea.clp-input{background-color:#101216!important;color:#e6e8ec!important;border:1px solid #2f3440!important;border-radius:7px!important;
   box-shadow:none!important;font-family:system-ui,sans-serif!important;font-size:12.5px!important;}
 .clp-input textarea,textarea.clp-input{font-family:ui-monospace,Consolas,monospace!important;font-size:12px!important;}
 .clp-input input:focus,.clp-input textarea:focus{border-color:#8ab4f8!important;outline:none!important;}
-.clp-card{background:#181b21;border:1px solid #2a2e38;border-radius:10px;padding:10px 12px;}
+.clp-card{background-color:#181b21;border:1px solid #2a2e38;border-radius:10px;padding:10px 12px;}
 .clp-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 0;font-family:system-ui,sans-serif;}
 .clp-head .wm{height:30px;display:block;}.clp-head .sub{color:#6e7681;font-size:11.5px;}
 .clp-side{padding-left:10px;}
 </style>"""
 
-css_html = widgets.HTML(THEME_CSS)
+_ICON_CSS = (
+    ".clpi{display:inline-block;width:16px;height:16px;background-size:contain;background-repeat:no-repeat;background-position:center;vertical-align:-3px;}"
+    ".clpi.hi{width:20px!important;height:20px!important;margin-right:7px;vertical-align:-5px;}"
+    ".clp-ib{background-repeat:no-repeat!important;background-size:16px 16px!important;background-position:9px center!important;padding-left:32px!important;}"
+    ".clp-ib.clp-ib-only{background-position:center!important;padding:0!important;}"
+    + "".join(f'.clpi-{k},.clp-ibi-{k}{{background-image:url("{v}")!important;}}' for k, v in ICONS.items() if k != "wordmark")
+)
+css_html = widgets.HTML(THEME_CSS.replace("</style>", _ICON_CSS + "</style>"))
 header_html = widgets.HTML(
     f'<div class="clp-head"><img class="wm" src="{ICONS["wordmark"]}" alt="CelllabPilot">'
     f'<span class="sub">мост Colab ↔ AI Studio</span></div>')
@@ -652,6 +713,19 @@ _skin([uploader, brw_go_btn], "primary")
 _skin([btn_download, brw_start_btn], "ok")
 _skin([btn_save], "warn")
 _skin([brw_stop_btn], "bad")
+def _btn_icon(btn, key, only=False, text=None):
+    if key not in ICONS: return          # иконка не загрузилась -> остаётся эмодзи в подписи
+    btn.add_class("clp-ib"); btn.add_class("clp-ibi-" + key)
+    if only:
+        btn.add_class("clp-ib-only"); btn.description = ""
+    elif text is not None:
+        btn.description = text
+
+_btn_icon(btn_back, "back", True); _btn_icon(btn_fwd, "fwd", True); _btn_icon(btn_up, "up", True); _btn_icon(btn_refresh, "refresh", True)
+_btn_icon(brw_back_btn, "back", True); _btn_icon(brw_reload_btn, "refresh", True)
+_btn_icon(btn_download, "download", text="Скачать"); _btn_icon(btn_save, "save", text="Сохранить")
+_btn_icon(btn_drive, "gd_folder", text="Drive"); _btn_icon(btn_root, "sys_folder", text="/content")
+_btn_icon(btn_tab_brw, "globe", text="Браузер"); _btn_icon(btn_ws, "workspace", text="workspace")
 for _w in (btn_tab_exp, btn_tab_brw):
     _w.add_class("clp-tab")
 btn_tab_exp.button_style = "info"   # активная вкладка подсвечивается классом mod-info (его же ставит switch_tab)
