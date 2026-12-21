@@ -9,7 +9,7 @@ if "/content/workspace" not in sys.path:
     sys.path.insert(0, "/content/workspace")
 
 # --- Модуль браузера (встроен в ячейку; playwright ставится лениво по кнопке «Старт» в Ячейке 2) ---
-CLP_BROWSER_SRC = r'''import sys, os, io, glob, threading, queue, subprocess, importlib, importlib.util
+CLP_BROWSER_SRC = r'''import sys, os, io, glob, base64, threading, queue, subprocess, importlib, importlib.util
 
 VIEW_W, VIEW_H = 1280, 720
 
@@ -61,6 +61,8 @@ class Browser:
         self._th = None
         self._lock = threading.Lock()
         self._pw = self._br = self._ctx = self._page = None
+        self._pages = []
+        self._err = ""
 
     # ---------- состояние ----------
     def installed(self):
@@ -149,7 +151,9 @@ class Browser:
             self._br = self._pw.chromium.launch(
                 headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"])
             self._ctx = self._br.new_context(viewport={"width": VIEW_W, "height": VIEW_H})
+            self._ctx.on("page", self._on_new_page)
             self._page = self._ctx.new_page()
+            self._pages = [self._page]
             self._page.goto("about:blank")
         except Exception as e:
             box["err"] = str(e)[-600:]
@@ -157,12 +161,16 @@ class Browser:
             return
         ready.set()
         while True:
-            item = self._q.get()
+            try:
+                item = self._q.get(timeout=0.15)
+            except queue.Empty:
+                self._pump()      # без этого sync-Playwright не обрабатывает свои события (новые вкладки и т.п.)
+                continue
             if item is None:
                 break
             fn, res = item
             try:
-                res["v"] = fn(self._page)
+                res["v"] = fn(self._cur())
             except Exception as e:
                 res["e"] = e
             res["ev"].set()
@@ -171,6 +179,99 @@ class Browser:
             self._pw.stop()
         except Exception:
             pass
+
+    # ---------- вкладки ----------
+    def _on_new_page(self, pg):
+        if pg in self._pages:
+            return
+        self._pages.append(pg)
+        self._page = pg
+        pg.on("close", lambda *_: self._page_closed(pg))
+
+    def _page_closed(self, pg):
+        if pg in self._pages:
+            self._pages.remove(pg)
+        if self._page is pg:
+            self._page = self._pages[-1] if self._pages else None
+
+    def _cur(self):
+        if self._page is None or self._page.is_closed():
+            self._pages = [x for x in self._pages if not x.is_closed()]
+            if not self._pages:
+                self._pages = [self._ctx.new_page()]
+            self._page = self._pages[-1]
+        return self._page
+
+    def _pump(self):
+        try:
+            self._cur().wait_for_timeout(15)
+        except Exception:
+            pass
+
+    def _tabs(self):
+        out = []
+        for i, pg in enumerate(list(self._pages)):
+            try:
+                out.append({"i": i, "url": pg.url, "title": (pg.title() or "")[:60], "active": pg is self._page})
+            except Exception:
+                pass
+        return out
+
+    # ---------- настоящий ввод пользователя ----------
+    def _apply(self, evs):
+        for e in evs:
+            try:
+                p = self._cur()
+                t = e.get("t")
+                if t == "move":
+                    p.mouse.move(e["x"], e["y"])
+                elif t == "down":
+                    p.mouse.move(e["x"], e["y"]); p.mouse.down(button=e.get("b", "left"), click_count=int(e.get("cc", 1)))
+                elif t == "up":
+                    p.mouse.move(e["x"], e["y"]); p.mouse.up(button=e.get("b", "left"), click_count=int(e.get("cc", 1)))
+                elif t == "wheel":
+                    p.mouse.move(e["x"], e["y"]); p.mouse.wheel(e.get("dx", 0), e.get("dy", 0))
+                elif t == "key":
+                    p.keyboard.press(e["k"])
+                elif t == "text":
+                    p.keyboard.type(e["s"])
+                elif t == "paste":
+                    p.keyboard.insert_text(e["s"])
+                elif t in ("goto", "newtab"):
+                    u = (e.get("url") or "").strip()
+                    if t == "newtab":
+                        pg = self._ctx.new_page(); self._on_new_page(pg); p = pg
+                    if u:
+                        if "://" not in u and not u.startswith("about:"):
+                            u = ("https://" + u) if ("." in u and " " not in u) else ("https://www.google.com/search?q=" + u.replace(" ", "+"))
+                        p.goto(u, wait_until="commit", timeout=20000)
+                elif t == "back":
+                    p.go_back(timeout=15000)
+                elif t == "fwd":
+                    p.go_forward(timeout=15000)
+                elif t == "reload":
+                    p.reload(timeout=20000)
+                elif t == "tab":
+                    i = int(e["i"])
+                    if 0 <= i < len(self._pages):
+                        self._page = self._pages[i]; self._page.bring_to_front()
+                elif t == "closetab":
+                    i = int(e["i"])
+                    if 0 <= i < len(self._pages):
+                        self._pages[i].close()
+            except Exception:
+                pass
+
+    def io(self, events, frame=True, q=55):
+        def f(p):
+            if events:
+                self._apply(events)
+            p = self._cur()
+            out = {"tabs": self._tabs(), "url": p.url}
+            if frame:
+                out["frame"] = base64.b64encode(p.screenshot(type="jpeg", quality=q)).decode()
+            return out
+        return self._do(f, 40)
 
     def _do(self, fn, timeout=60):
         res = {"ev": threading.Event()}
@@ -198,6 +299,8 @@ class Browser:
         if self._th:
             self._th.join(10)
         self._started = False
+        self._pages = []
+        self._page = None
         self._state = "idle"
         return "Browser stopped"
 
@@ -551,6 +654,53 @@ def _flush_alarms(_=None):
 
 poll_btn.on_click(_flush_alarms)
 
+# ---------- Канал ввода/кадров для страницы расширения (панели) ----------
+_HIDDEN = dict(width="1px", height="1px", visibility="hidden", overflow="hidden", margin="0", padding="0")
+io_in = widgets.Textarea(placeholder="__AGENT_IO_IN__", layout=widgets.Layout(**_HIDDEN))
+io_btn = widgets.Button(description="__AGENT_IO__", layout=widgets.Layout(**_HIDDEN))
+io_out = widgets.HTML()
+_IO_SEQ = 0
+
+def _act_snapshot():
+    keys = ("id", "lang", "desc", "status", "bg", "alarm", "t0", "t1", "exit", "pct", "last")
+    return [{k: t.get(k) for k in keys} for t in list(_ACT.tasks.values())[-12:]]
+
+def _bg_start():
+    brw._err = ""
+    try:
+        brw.ensure_started(install=True)
+    except Exception as e:
+        brw._err = str(e)[-300:]
+        brw._state = "error"
+
+def _on_io(_):
+    global _IO_SEQ
+    try:
+        req = json.loads(io_in.value)
+    except Exception:
+        return
+    evs = req.get("ev") or []
+    for e in evs:
+        if e.get("t") == "start" and not brw._started and brw._state not in ("installing", "starting"):
+            threading.Thread(target=_bg_start, daemon=True).start()
+        elif e.get("t") == "stop":
+            brw.stop()
+    evs = [e for e in evs if e.get("t") not in ("start", "stop")]
+    resp = {"rid": req.get("rid"), "state": brw._state, "installed": brw.installed(), "started": brw._started,
+            "err": getattr(brw, "_err", ""), "now": time.time()}
+    try:
+        if brw._started:
+            resp.update(brw.io(evs, req.get("frame", True), int(req.get("q", 55))))
+        resp["state"] = brw._state
+        resp["act"] = _act_snapshot()
+    except Exception as ex:
+        resp["err"] = str(ex)[:300]
+    _IO_SEQ += 1
+    seq = f"{int(time.time()*1000)}-{_IO_SEQ}"
+    io_out.value = f'<pre id="agent-io-box" data-ioseq="{seq}" style="display:none">{html.escape(json.dumps(resp, ensure_ascii=False))}</pre>'
+
+io_btn.on_click(_on_io)
+
 def _run_browser_dsl(code: str, img_list=None) -> str:
     out = []
     for raw in code.splitlines():
@@ -782,4 +932,4 @@ def _on_exec(_):
         status_lbl.value = f"<b>CelllabPilot Bridge:</b> CMD #{cmd_id} ({lang}, {dt_ms} мс, exit={exit_code})"
 
 exec_btn.on_click(_on_exec)
-display(widgets.VBox([status_lbl, cmd_input, exec_btn, res_html, alarm_html, poll_btn]))
+display(widgets.VBox([status_lbl, cmd_input, exec_btn, res_html, alarm_html, poll_btn, io_in, io_btn, io_out]))
