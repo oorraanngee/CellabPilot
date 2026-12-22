@@ -649,15 +649,39 @@ browser_view = widgets.VBox([
 
 main_stack = widgets.VBox([explorer_view], layout=widgets.Layout(width="100%"))
 
+btn_tab_ai = widgets.Button(description="Модели", layout=widgets.Layout(width="140px"))
+ai_info = widgets.HTML()
+ai_role = widgets.Dropdown(options=[("главная","main"),("средняя","mid"),("исполнитель","worker")], description="Кому")
+ai_text = widgets.Text(placeholder="сообщение или id модели (gemini-…)", layout=widgets.Layout(width="60%"))
+ai_send = widgets.Button(description="Отправить"); ai_model = widgets.Button(description="Сменить модель"); ai_ref = widgets.Button(description="Обновить")
+def render_agents(_=None):
+    import html as h
+    root = Path("/content/workspace"); st = root / ".agents/state.json"
+    agents = json.loads(st.read_text(encoding="utf-8")) if st.exists() else {}
+    out = [] if agents else ["<p>Назначь роли во вкладках AI Studio (список слева внизу).</p>"]
+    for r, m in agents.items():
+        f = root / f".thoughts/{r}.md"
+        th = f.read_text(encoding="utf-8")[-6000:] if f.exists() else "рассуждений пока нет"
+        out.append(f"<details><summary><b>{r}</b> — {h.escape(m)}</summary><pre style='white-space:pre-wrap;max-height:300px;overflow:auto'>{h.escape(th)}</pre></details>")
+    ai_info.value = "".join(out)
+def _outbox(verb):
+    p = Path("/content/workspace/.agents"); p.mkdir(parents=True, exist_ok=True)
+    (p / "outbox.json").write_text(json.dumps({"verb": verb, "to": ai_role.value, "arg": ai_text.value.strip()}), encoding="utf-8")
+    ai_text.value = ""
+ai_send.on_click(lambda _: _outbox("send")); ai_model.on_click(lambda _: _outbox("model")); ai_ref.on_click(render_agents)
+agents_view = widgets.VBox([widgets.HBox([ai_role, ai_text]), widgets.HBox([ai_send, ai_model, ai_ref]), ai_info])
 def switch_tab(idx):
+    btn_tab_ai.button_style = "info" if idx == 2 else ""
     btn_tab_exp.button_style = "info" if idx == 0 else ""
     btn_tab_brw.button_style = "info" if idx == 1 else ""
-    main_stack.children = [explorer_view if idx == 0 else browser_view]
+    main_stack.children = [[explorer_view, browser_view, agents_view][idx]]
+    if idx == 2: render_agents()
     if idx == 1 and brw._started:
         refresh_browser_frame()
 
 btn_tab_exp.on_click(lambda _: switch_tab(0))
 btn_tab_brw.on_click(lambda _: switch_tab(1))
+btn_tab_ai.on_click(lambda _: switch_tab(2))
 
 
 # ======================= ОФОРМЛЕНИЕ =======================
@@ -726,12 +750,13 @@ _btn_icon(brw_back_btn, "back", True); _btn_icon(brw_reload_btn, "refresh", True
 _btn_icon(btn_download, "download", text="Скачать"); _btn_icon(btn_save, "save", text="Сохранить")
 _btn_icon(btn_drive, "gd_folder", text="Drive"); _btn_icon(btn_root, "sys_folder", text="/content")
 _btn_icon(btn_tab_brw, "globe", text="Браузер"); _btn_icon(btn_ws, "workspace", text="workspace")
-for _w in (btn_tab_exp, btn_tab_brw):
+_btn_icon(btn_tab_ai, "logo", text="Модели")
+for _w in (btn_tab_exp, btn_tab_brw, btn_tab_ai):
     _w.add_class("clp-tab")
 btn_tab_exp.button_style = "info"   # активная вкладка подсвечивается классом mod-info (его же ставит switch_tab)
 for _w in (path_bar, brw_url, brw_type_inp, preview_text):
     _w.add_class("clp-input")
-tabs_row = widgets.HBox([btn_tab_exp, btn_tab_brw]); tabs_row.add_class("clp-tabs")
+tabs_row = widgets.HBox([btn_tab_exp, btn_tab_brw, btn_tab_ai]); tabs_row.add_class("clp-tabs")
 content_card = widgets.VBox([main_stack], layout=widgets.Layout(width="100%")); content_card.add_class("clp-card")
 
 display(widgets.VBox([
