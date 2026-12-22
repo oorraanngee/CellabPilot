@@ -653,6 +653,12 @@ def _flush_alarms(_=None):
         status_lbl.value = f"<b>CelllabPilot Bridge:</b> 🔔 ALARM #{payload['id']} ({payload['duration_ms']} мс, exit={payload['exit_code']})"
 
 poll_btn.on_click(_flush_alarms)
+def _flush_outbox(_):
+    p = Path("/content/workspace/.agents/outbox.json")
+    if not p.exists(): return
+    data = {"rid": None, "agentCmd": json.loads(p.read_text(encoding="utf-8"))}; p.unlink()
+    io_out.value = f'<pre id="agent-io-box" data-ioseq="ag{time.time()}" style="display:none">{html.escape(json.dumps(data, ensure_ascii=False))}</pre>'
+poll_btn.on_click(lambda b: _flush_outbox(b))
 
 # ---------- Канал ввода/кадров для страницы расширения (панели) ----------
 _HIDDEN = dict(width="1px", height="1px", visibility="hidden", overflow="hidden", margin="0", padding="0")
@@ -699,7 +705,21 @@ def _on_io(_):
     seq = f"{int(time.time()*1000)}-{_IO_SEQ}"
     io_out.value = f'<pre id="agent-io-box" data-ioseq="{seq}" style="display:none">{html.escape(json.dumps(resp, ensure_ascii=False))}</pre>'
 
-io_btn.on_click(_on_io)
+_AG = Path("/content/workspace/.agents"); _TH = Path("/content/workspace/.thoughts"); _SEEN = set()
+def _on_io_agents(b):
+    try: req = json.loads(io_in.value)
+    except Exception: req = {}
+    a = req.get("agent")
+    if a is None: return _on_io(b)
+    _AG.mkdir(parents=True, exist_ok=True); _TH.mkdir(parents=True, exist_ok=True)
+    (_AG / "state.json").write_text(json.dumps(a["agents"]), encoding="utf-8")
+    for t in a["thoughts"]:
+        key = (a["role"], t["time"], t["text"])
+        if key not in _SEEN:
+            _SEEN.add(key)
+            with open(_TH / f'{a["role"]}.md', "a", encoding="utf-8") as f:
+                f.write(f'\n## Model {t["time"]}\n{t["text"]}\n')
+io_btn.on_click(_on_io_agents)
 
 def _run_browser_dsl(code: str, img_list=None) -> str:
     out = []
